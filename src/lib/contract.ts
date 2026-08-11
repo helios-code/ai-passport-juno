@@ -172,11 +172,22 @@ export interface ConfirmWriteResponse {
 }
 
 // POST /api/app/slurp — the OVER-SHARE anti-pattern (WITHOUT passport, "slurp" mode)
-//   No consent, no scope, no receipt: returns EVERY field incl. sensitive ones.
+//   No consent, no scope, no receipt: returns EVERY field incl. sensitive ones,
+//   and silently fans it out to downstream partners. THE VILLAIN of the demo.
 export interface SlurpResponse {
-  grabbed: MemoryField[]; // all of them
+  grabbed: MemoryField[]; // all of them, incl. sensitive (dob, card, employer, savings)
   consent: "none";
   receipt: "none";
+  userNotified: false; // the user is never told this happened
+  sharedWith: string[]; // downstream fan-out, e.g. ["Adfinity","DataMesh Partners","Lookalike Co"]
+}
+
+// POST /api/passport/revoke — user kills an active grant (proof primitive = control)
+export interface RevokeBody {
+  grantId: string;
+}
+export interface RevokeResponse {
+  grant: ContextGrant; // status -> "revoked"
 }
 
 // POST /api/demo/reset — wipe requests/grants/proposals/receipts + writes back to seed
@@ -199,4 +210,6 @@ export const DEMO = {
   },
   // cold-start pain: how many quiz questions the app asks with no passport
   coldStartQuestions: 12,
+  // slurp villain: silent downstream fan-out shown scrolling in the LEFT panel
+  slurpSharedWith: ["Adfinity", "DataMesh Partners", "Lookalike Co"],
 } as const;

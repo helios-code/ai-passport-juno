@@ -48,19 +48,22 @@ You approve `style.preferences`, `profile.sizes`, `commerce.budget` — for *thi
 **[0:00–0:12] — The premise**
 "This is Aria, an AI stylist. To dress me well it needs to know me. Watch how it gets that today — versus with a passport."
 
-**[0:12–0:40] — LEFT: without a passport (both failures)**
+**[0:12–0:40] — LEFT: without a passport (the villain)**
 *(toggle 1: Cold-start)* "Option one: it knows nothing. So it quizzes me — **12 questions** before it does anything. I'm gone."
-*(toggle 2: Slurp)* "Option two: I connect my account and it just **grabs everything** — my sizes and budget, sure, but also my **birthday, card, employer.** No purpose. No scope. **No receipt.** That's the deal every 'Connect account' button really is."
+*(toggle 2: Slurp — dwell here, this is the villain)* "Option two: I hit 'Connect account' and watch —" *(a list scrolls: sizes, budget, **birthday, card ••4417, employer, savings goal**)* "— it **slurps everything**, sensitive fields included. No purpose. No scope. **No receipt.** And it silently fans out to **3 downstream partners** — Adfinity, DataMesh, Lookalike Co. **Nothing ever tells me this happened.** That's the real 'Connect account' button."
 
 **[0:40–1:18] — RIGHT: with ego.ist**
 *(a request card is waiting)* "Now the passport. Aria asks for exactly **three fields** — style preferences, sizes, budget — **purpose:** style my dinner outfit, **duration:** this session only."
 *(approve per-field; deny then re-allow budget to show granularity)* "I approve **per field.** I could hold back my budget — my choice."
 *(scoped JSON appears)* "Aria gets a **scoped JSON** — only what I approved. It styles the outfit."
 *(write proposal appears)* "Then it gives something back: it proposes to remember **'prefers navy over black.'** Nothing is written until **I** confirm." *(confirm)*
-*(receipt animates in)* "And here's the proof — a **signed receipt:** three reads, one write, all mine to see."
+*(receipt animates in as an artifact)* "And here's the proof — a **signed receipt:** *Aria read your budget 1× on Aug 11, purpose 'Friday dinner', session-only.* App, fields, purpose, duration, timestamp, signature. And a **Revoke** button — I stay in control after the fact." *(hover revoke)*
 
-**[1:18–1:30] — The close**
-"Same app, same goal. Left: re-quiz or over-share. Right: **three fields, one session, one write, full receipt.** Context, permissions, proof — that's ego.ist."
+**[1:18–1:28] — The payoff: consent = value**
+*(show 'Next session' preview)* "Best part: next time Aria opens, it **already knows** I prefer navy — because I let it learn. Consent isn't friction; it makes the agent smarter."
+
+**[1:28–1:30] — The close**
+"Same app, same goal. Left: re-quiz or silent slurp. Right: **three fields, one session, one write, a signed receipt I can revoke.** Context, permissions, proof — that's ego.ist."
 
 ---
 
