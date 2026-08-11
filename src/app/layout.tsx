@@ -1,9 +1,17 @@
-import type { Metadata } from "next";
-import { Fira_Sans, Fira_Code } from "next/font/google";
+import "@mantine/core/styles.css";
 import "./globals.css";
 
-// Editorial de-slop: Fira Sans for prose, Fira Code for all data / receipts /
-// paths / signatures. Self-hosted by next/font — no external CDN request.
+import type { Metadata } from "next";
+import { Fira_Sans, Fira_Code } from "next/font/google";
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+} from "@mantine/core";
+import { theme } from "./theme";
+
+// Self-hosted by next/font — no external CDN request. Fira Sans for prose,
+// Fira Code for all data / receipts / paths / signatures.
 const display = Fira_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -28,8 +36,19 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body className="antialiased font-display">{children}</body>
+    <html
+      lang="en"
+      {...mantineHtmlProps}
+      className={`${display.variable} ${mono.variable}`}
+    >
+      <head>
+        <ColorSchemeScript forceColorScheme="dark" />
+      </head>
+      <body>
+        <MantineProvider theme={theme} forceColorScheme="dark">
+          {children}
+        </MantineProvider>
+      </body>
     </html>
   );
 }
