@@ -5,24 +5,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // ground + layered surfaces (deep, warm-neutral ink)
-        ink: "#0a0a0f",
-        surface: "#0e0e16",
-        raised: "#15151f",
-        hairline: "rgba(255,255,255,0.09)",
+        // ground + layered surfaces (two-tone editorial ink: #18181B / #FAFAFA)
+        ink: "#18181b",
+        surface: "#202023",
+        raised: "#27272a",
+        hairline: "rgba(250,250,250,0.10)",
         // text
-        fg: "#ededf2",
-        muted: "#8b8b9a",
-        faint: "#585866",
-        // WITH ego.ist — calm, governed
-        passport: "#6366f1",
-        "passport-soft": "rgba(99,102,241,0.12)",
-        grant: "#34d399",
-        "grant-soft": "rgba(52,211,153,0.12)",
-        // WITHOUT — danger / over-share
-        danger: "#f43f5e",
-        "danger-soft": "rgba(244,63,94,0.10)",
-        warn: "#fbbf24",
+        fg: "#fafafa",
+        muted: "#a1a1aa",
+        faint: "#71717a",
+        // WITH ego.ist — granted = green (the governed, consented side)
+        passport: "#22c55e",
+        "passport-soft": "rgba(34,197,94,0.12)",
+        grant: "#22c55e",
+        "grant-soft": "rgba(34,197,94,0.12)",
+        // WITHOUT — denied / over-share = red; step-up / pending = amber
+        danger: "#ef4444",
+        "danger-soft": "rgba(239,68,68,0.12)",
+        warn: "#f59e0b",
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],

@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Fira_Sans, Fira_Code } from "next/font/google";
 import "./globals.css";
 
-const display = Space_Grotesk({
+// Editorial de-slop: Fira Sans for prose, Fira Code for all data / receipts /
+// paths / signatures. Self-hosted by next/font — no external CDN request.
+const display = Fira_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
+const mono = Fira_Code({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-mono",

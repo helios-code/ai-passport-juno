@@ -9,7 +9,7 @@ export type Primitive = "context" | "permissions" | "proof";
 const PRIMITIVE_STYLE: Record<Primitive, string> = {
   context: "text-passport border-passport/40 bg-passport-soft",
   permissions: "text-grant border-grant/40 bg-grant-soft",
-  proof: "text-warn border-warn/40 bg-[rgba(251,191,36,0.10)]",
+  proof: "text-warn border-warn/40 bg-warn/10",
 };
 
 export function PrimitiveTag({ kind }: { kind: Primitive }) {
@@ -58,9 +58,9 @@ export function Button({
     "relative inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold tracking-tight transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 min-h-[48px]";
   const styles: Record<string, string> = {
     primary:
-      "bg-passport text-white shadow-[0_8px_30px_-8px_rgba(99,102,241,0.7)] hover:brightness-110 active:scale-[0.98]",
+      "bg-passport text-ink hover:brightness-110 active:scale-[0.98]",
     grant:
-      "bg-grant text-[#05271c] shadow-[0_8px_30px_-8px_rgba(52,211,153,0.6)] hover:brightness-110 active:scale-[0.98]",
+      "bg-grant text-ink hover:brightness-110 active:scale-[0.98]",
     danger:
       "bg-danger/15 text-danger border border-danger/40 hover:bg-danger/25 active:scale-[0.98]",
     ghost:

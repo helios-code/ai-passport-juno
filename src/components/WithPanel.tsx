@@ -116,9 +116,9 @@ function ApprovalGate({
               className={`flex items-center justify-between gap-4 rounded-xl border p-4 transition-all ${
                 on
                   ? over
-                    ? "border-warn/40 bg-[rgba(251,191,36,0.06)]"
+                    ? "border-warn/40 bg-warn/[0.06]"
                     : "border-passport/30 bg-passport-soft"
-                  : "border-hairline bg-white/[0.02]"
+                  : "border-danger/30 bg-danger-soft"
               }`}
             >
               <div className="min-w-0">
@@ -128,18 +128,18 @@ function ApprovalGate({
                   </span>
                   <span
                     className={`text-[15px] font-semibold ${
-                      on ? "text-fg" : "text-faint line-through"
+                      on ? "text-fg" : "text-danger line-through"
                     }`}
                   >
                     {labelFor(path)}
                   </span>
                   {over && (
-                    <span className="rounded border border-warn/50 bg-[rgba(251,191,36,0.12)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-warn">
+                    <span className="rounded border border-warn/50 bg-warn/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-warn">
                       beyond purpose
                     </span>
                   )}
                 </div>
-                <p className={`truncate text-sm ${on ? "text-muted" : "text-faint line-through"}`}>
+                <p className={`truncate text-sm ${on ? "text-muted" : "text-danger line-through"}`}>
                   {on ? value : "refused — stays private"}
                 </p>
               </div>
@@ -153,7 +153,7 @@ function ApprovalGate({
           );
         })}
         {refusedCount > 0 && (
-          <p className="px-1 text-sm font-medium text-warn">
+          <p className="px-1 text-sm font-medium text-danger">
             {refusedCount} field{refusedCount > 1 ? "s" : ""} refused — never leaves your passport.
           </p>
         )}

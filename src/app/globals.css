@@ -4,22 +4,22 @@
 
 :root {
   color-scheme: dark;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Fira Sans", system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
 }
 
 html,
 body {
-  background: #0a0a0f;
-  color: #ededf2;
+  background: #18181b;
+  color: #fafafa;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Ground: a flat, deep-ink field — the editorial surface is the ink itself;
-   hierarchy comes from type and hairlines, never from tinted fills. */
+/* Ground: a flat, near-black editorial field. Hierarchy comes from type,
+   hairlines and the granted/denied colour signal — never from tinted fills. */
 body {
-  background-color: #0a0a0f;
+  background-color: #18181b;
   min-height: 100dvh;
 }
 
@@ -29,15 +29,15 @@ body {
   }
   /* Flat, hairline-bordered surface — the ego.ist card idiom. */
   .card {
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(250, 250, 250, 0.03);
+    border: 1px solid rgba(250, 250, 250, 0.1);
     backdrop-filter: blur(8px);
   }
 }
 
 /* Focus-visible: a calm, high-contrast ring for keyboard users. */
 :where(a, button, [role="button"], input, [tabindex]):focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid #22c55e;
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -48,7 +48,7 @@ body {
   height: 8px;
 }
 .scroll-slim::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(250, 250, 250, 0.14);
   border-radius: 999px;
 }
 .scroll-slim::-webkit-scrollbar-track {
