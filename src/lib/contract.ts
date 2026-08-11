@@ -199,9 +199,19 @@ export const DEMO = {
     appName: "Aria",
     appIcon: "👗",
     purpose: "Style an outfit for your dinner on Friday",
-    reads: ["style.preferences", "profile.sizes", "commerce.budget"],
+    // Aria asks for FOUR fields — the user grants 3 and DENIES one on screen.
+    // The per-field refusal is the money-shot: proof of control. The receipt
+    // then proves ONLY the approved fields were ever read.
+    reads: [
+      "style.preferences",
+      "profile.sizes",
+      "commerce.budget",
+      "purchases.history", // <- the field the user refuses in the demo
+    ],
     duration: "session" as Duration,
   },
+  // the field the demo user denies to prove per-field control:
+  refusableField: "purchases.history",
   // the write Aria proposes after recommending:
   proposedWrite: {
     path: "style.preferences",

@@ -19,6 +19,8 @@ There's no way to hand an app **just what it needs, for just long enough, with a
 ### Slide 2 — INSIGHT
 **Your context deserves a passport — with visas, not a master key.**
 
+> **Agents got identity, wallets, and payment-consent in 2026. What's missing is consent for your _context_. ego.ist = OAuth for the self: exactly the fields an agent asks for — scoped, time-boxed, receipted.**
+
 You own a namespaced memory (`style.*`, `profile.*`, `commerce.*`, `goals`, …). An app carries a passport that maps to three primitives:
 
 | Primitive | What it means here |
@@ -28,6 +30,12 @@ You own a namespaced memory (`style.*`, `profile.*`, `commerce.*`, `goals`, …)
 | **Proof** | a signed receipt of every field read and every write, visible to you |
 
 Consent is **per-field and time-boxed** — the cap is *scope + duration*, not dollars.
+
+**Why now (sourced):**
+- **Portability is validated; ownership is the open question.** Anthropic shipped cross-AI memory-import — framed as telecom "number portability." *AI finally has memory — but who will it belong to?* ego.ist's answer: **you**.
+- **The pattern is already standard — just not for context.** The MCP auth spec (Jul 2026) standardized just-in-time, scoped, step-up consent — but for **API scopes**, not personal context. We apply the same pattern to the layer the spec doesn't cover.
+- **Compliance is turning it into a requirement.** Google AP2 covers payment-consent; EDPB (Q1 2026) requires data-minimization + purpose-limitation at **every step** of an agent chain → **per-field receipts become a compliance need, not a gadget.**
+- **Whitespace:** user-owned **+** portable cross-AI **+** per-field consent **+** propose-write **+** receipts — **nobody combines all five** (labs own identity, infra owns storage, crypto owns monetization).
 
 ---
 
@@ -53,9 +61,9 @@ You approve `style.preferences`, `profile.sizes`, `commerce.budget` — for *thi
 *(toggle 2: Slurp — dwell here, this is the villain)* "Option two: I hit 'Connect account' and watch —" *(a list scrolls: sizes, budget, **birthday, card ••4417, employer, savings goal**)* "— it **slurps everything**, sensitive fields included. No purpose. No scope. **No receipt.** And it silently fans out to **3 downstream partners** — Adfinity, DataMesh, Lookalike Co. **Nothing ever tells me this happened.** That's the real 'Connect account' button."
 
 **[0:40–1:18] — RIGHT: with ego.ist**
-*(a request card is waiting)* "Now the passport. Aria asks for exactly **three fields** — style preferences, sizes, budget — **purpose:** style my dinner outfit, **duration:** this session only."
-*(approve per-field; deny then re-allow budget to show granularity)* "I approve **per field.** I could hold back my budget — my choice."
-*(scoped JSON appears)* "Aria gets a **scoped JSON** — only what I approved. It styles the outfit."
+*(a request card is waiting)* "Now the passport. Aria asks for **four fields** — style preferences, sizes, budget, and my **purchase history** — **purpose:** style my dinner outfit, **duration:** this session only."
+*(THE MONEY-SHOT: toggle each field; leave `purchases.history` OFF)* "I approve **per field.** Style, sizes, budget — yes. My **purchase history? No.** I deny it right here. That refusal is the whole point: **I** decide, field by field."
+*(scoped JSON appears with 3 fields, not 4)* "Aria gets a **scoped JSON** — only the three I approved. Purchase history simply **isn't in it.** And it still styles the outfit."
 *(write proposal appears)* "Then it gives something back: it proposes to remember **'prefers navy over black.'** Nothing is written until **I** confirm." *(confirm)*
 *(receipt animates in as an artifact)* "And here's the proof — a **signed receipt:** *Aria read your budget 1× on Aug 11, purpose 'Friday dinner', session-only.* App, fields, purpose, duration, timestamp, signature. And a **Revoke** button — I stay in control after the fact." *(hover revoke)*
 
@@ -72,3 +80,15 @@ _(filled at deploy)_ — https://<vercel-url>
 
 ## Reset for judges
 Hit **Reset** (top-right) between runs — clears requests/grants/writes/receipts to seed.
+
+---
+
+## Q&A — competitors (if the jury asks "how is this different?")
+- **OpenAI "Sign in with ChatGPT"** — per-field consent, but **lab-owned**. Your context lives in their walls. ego.ist is **user-owned + portable**.
+- **Plurality** — portable identity, but **no per-use gate and no receipts**. We add the consent gate + auditable proof.
+- **Mem0 / Letta** — developer memory **storage**, not a consent layer. **Complementary** — they store, we govern who reads it.
+
+One-liner: *labs own identity, infra owns storage, crypto owns monetization — nobody owns **your** consent layer. That's ego.ist.*
+
+## The five-point whitespace (what only ego.ist combines)
+user-owned · portable cross-AI · per-field consent · propose-write · receipts
