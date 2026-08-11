@@ -32,27 +32,26 @@ function seedMemory(): MemoryField[] {
     updatedAt: SEED_TS,
   });
   return [
-    f("style.preferences", "classic, minimal", "normal"),
-    f("profile.sizes", "M / 32W", "normal"),
-    f("commerce.budget", "under $300", "normal"),
-    f("purchases.history", "Zara blazer, Nike Pegasus, 2 novels", "normal"),
-    f("taste.colors", "navy, olive, grey", "normal"),
-    f("profile.dob", "1994-03-12", "sensitive"),
-    f("commerce.card_last4", "4417", "sensitive"),
-    f("knowledge.employer", "Northwind Labs", "sensitive"),
-    f("goals.savings", "buy apartment 2027", "sensitive"),
+    f("work.skills", "React, TypeScript, distributed systems", "normal"),
+    f("work.history", "6 yrs — 2 startups, 1 scale-up", "normal"),
+    f("goals.target_role", "Senior/Staff frontend, product-led", "normal"),
+    f("goals.mobility", "unspecified", "normal"),
+    f("profile.current_salary", "$148,000", "sensitive"),
+    f("profile.employer", "Northwind Labs", "sensitive"),
+    f("profile.dob", "1994-03-08", "sensitive"),
+    f("work.cv", "full CV — 4 pages (PDF)", "sensitive"),
+    f("work.references", "3 named referees + phone numbers", "sensitive"),
   ];
 }
 
-// Aria's pending access request — re-seeded on reset so the UI always has a
+// Juno's pending access request — re-seeded on reset so the UI always has a
 // gate to show.
 function seedRequests(): AccessRequest[] {
   return [
     {
-      requestId: "req_aria_seed",
+      requestId: "req_juno_seed",
       appId: DEMO.app.appId,
       appName: DEMO.app.appName,
-      appIcon: DEMO.app.appIcon,
       reads: [...DEMO.app.reads],
       purpose: DEMO.app.purpose,
       duration: DEMO.app.duration,
@@ -64,7 +63,7 @@ function seedRequests(): AccessRequest[] {
 
 function seed(): StoreState {
   return {
-    identity: { userId: "u_alex", displayName: "Alex", handle: "alex.ego.ist" },
+    identity: { userId: "u_alex", displayName: "Alex Rivera", handle: "alex.ego.ist" },
     memory: seedMemory(),
     requests: seedRequests(),
     grants: [],

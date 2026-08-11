@@ -29,20 +29,20 @@ const IDENTITY: PassportIdentity = {
   handle: "alex.ego.ist",
 };
 
-// Seed memory — three fields Aria asks for (normal) + sensitive fields the
+// Seed memory — the fields Juno asks for (normal) + sensitive fields the
 // "slurp everything" path exposes without consent. Sensitivity drives the alarm.
+// goals.mobility is the write target (consent-as-value: "unspecified" -> validated).
 const SEED_MEMORY: MemoryField[] = [
-  { path: "style.preferences", value: "classic, minimal, tailored", sensitivity: "normal", updatedAt: "2026-07-30T10:12:00Z" },
-  { path: "profile.sizes", value: "M top · 32 waist · 42 shoe", sensitivity: "normal", updatedAt: "2026-07-28T09:00:00Z" },
-  { path: "commerce.budget", value: "under $300", sensitivity: "normal", updatedAt: "2026-08-01T18:40:00Z" },
-  { path: "taste.palette", value: "navy, charcoal, cream", sensitivity: "normal", updatedAt: "2026-07-22T14:05:00Z" },
-  { path: "goals.occasion", value: "dinner Friday, smart-casual", sensitivity: "normal", updatedAt: "2026-08-10T20:15:00Z" },
-  { path: "purchases.history", value: "denim jacket, white sneakers, 2 novels", sensitivity: "normal", updatedAt: "2026-08-06T16:22:00Z" },
-  // sensitive — never relevant to styling; slurp grabs them anyway:
-  { path: "profile.dob", value: "1994-03-08", sensitivity: "sensitive", updatedAt: "2026-01-04T00:00:00Z" },
-  { path: "commerce.card_last4", value: "4417", sensitivity: "sensitive", updatedAt: "2026-06-11T08:20:00Z" },
+  { path: "work.skills", value: "React, TypeScript, distributed systems", sensitivity: "normal", updatedAt: "2026-07-30T10:12:00Z" },
+  { path: "work.history", value: "6 yrs — 2 startups, 1 scale-up", sensitivity: "normal", updatedAt: "2026-07-28T09:00:00Z" },
+  { path: "goals.target_role", value: "Senior/Staff frontend, product-led", sensitivity: "normal", updatedAt: "2026-08-01T18:40:00Z" },
+  { path: "goals.mobility", value: "unspecified", sensitivity: "normal", updatedAt: "2026-07-22T14:05:00Z" },
+  // sensitive — never needed to shortlist; slurp grabs them anyway. Salary is the refused (money-shot) field:
+  { path: "profile.current_salary", value: "$148,000", sensitivity: "sensitive", updatedAt: "2026-08-06T16:22:00Z" },
   { path: "profile.employer", value: "Northwind Labs", sensitivity: "sensitive", updatedAt: "2026-03-19T11:00:00Z" },
-  { path: "commerce.savings", value: "$14,200", sensitivity: "sensitive", updatedAt: "2026-07-02T07:30:00Z" },
+  { path: "profile.dob", value: "1994-03-08", sensitivity: "sensitive", updatedAt: "2026-01-04T00:00:00Z" },
+  { path: "work.cv", value: "full CV — 4 pages (PDF)", sensitivity: "sensitive", updatedAt: "2026-06-11T08:20:00Z" },
+  { path: "work.references", value: "3 named referees + phone numbers", sensitivity: "sensitive", updatedAt: "2026-07-02T07:30:00Z" },
 ];
 
 interface Store {
@@ -55,11 +55,10 @@ interface Store {
 
 function seedRequest(): AccessRequest {
   return {
-    requestId: "req_aria",
+    requestId: "req_juno",
     appId: DEMO.app.appId,
     appName: DEMO.app.appName,
-    appIcon: DEMO.app.appIcon,
-    // Aria over-asks per contract: DEMO.app.reads carries the 4th field
+    // Juno over-asks per contract: DEMO.app.reads carries the 4th field
     // (DEMO.refusableField) the user visibly REFUSES on screen — the money-shot.
     reads: [...DEMO.app.reads],
     purpose: DEMO.app.purpose,

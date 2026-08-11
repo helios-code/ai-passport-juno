@@ -10,7 +10,7 @@
 //                        proposes ONE memory write the user validates; every read
 //                        and write lands in a signed receipt the user can see.
 //
-// VERTICAL (demo): "Aria", an AI personal stylist, wants to recommend an outfit.
+// VERTICAL (demo): "Juno", an AI recruitment agent, wants to shortlist the user for a role.
 // ============================================================================
 
 // ---- Namespaces the passport owns (founder's real set) ---------------------
@@ -125,7 +125,7 @@ export interface PassportStateResponse {
   receipts: AccessReceipt[];
 }
 
-// POST /api/app/request — an app asks for fields. (Demo seeds Aria's request.)
+// POST /api/app/request — an app asks for fields. (Demo seeds Juno's request.)
 export interface AppRequestBody {
   appId: string;
   appName: string;
@@ -195,31 +195,41 @@ export interface RevokeResponse {
 // ---- Demo constants (keep both sides comparable) ---------------------------
 export const DEMO = {
   app: {
-    appId: "aria-stylist",
-    appName: "Aria",
-    appIcon: "👗",
-    purpose: "Style an outfit for your dinner on Friday",
-    // Aria asks for FOUR fields — the user grants 3 and DENIES one on screen.
+    appId: "juno-recruiter",
+    appName: "Juno",
+    appIcon: "", // ZERO emoji — Juno is a recruitment agent, no icon. Kept as "" so
+    //             components referencing DEMO.app.appIcon still compile (frontend owns those).
+    purpose: "Shortlist you for a Senior Frontend role and brief the hiring team",
+    // Juno asks for FOUR fields — the user grants 3 and DENIES one on screen.
     // The per-field refusal is the money-shot: proof of control. The receipt
     // then proves ONLY the approved fields were ever read.
     reads: [
-      "style.preferences",
-      "profile.sizes",
-      "commerce.budget",
-      "purchases.history", // <- the field the user refuses in the demo
+      "work.skills",
+      "work.history",
+      "goals.target_role",
+      "profile.current_salary", // <- the field the user refuses in the demo (money-shot)
     ],
     duration: "session" as Duration,
   },
-  // the field the demo user denies to prove per-field control:
-  refusableField: "purchases.history",
-  // the write Aria proposes after recommending:
+  // the field the demo user denies to prove per-field control (sensitive salary):
+  refusableField: "profile.current_salary",
+  // the write Juno proposes after screening:
   proposedWrite: {
-    path: "style.preferences",
-    value: "prefers navy over black",
-    rationale: "You picked 3 navy items and skipped every black one.",
+    path: "goals.mobility",
+    value: "open to remote, not relocation",
+    rationale: "You told Juno remote-first and declined the two relocation roles.",
   },
   // cold-start pain: how many quiz questions the app asks with no passport
   coldStartQuestions: 12,
   // slurp villain: silent downstream fan-out shown scrolling in the LEFT panel
-  slurpSharedWith: ["Adfinity", "DataMesh Partners", "Lookalike Co"],
+  slurpSharedWith: [
+    "TalentVault",
+    "RecruitMesh",
+    "HireLoop",
+    "CandidatePool Co",
+    "SourceStream",
+    "ProspectIQ",
+    "OpenReq Partners",
+    "PipelineX",
+  ],
 } as const;
