@@ -34,7 +34,7 @@ export function WithoutPanel({ memory }: { memory: MemoryField[] }) {
             .
           </Title>
           <Caption>
-            “Connect your profile to get matched faster.” No scope. No log. No undo.
+            "Connect your profile to get matched faster." No scope. No log. No undo.
           </Caption>
         </Stack>
 
@@ -118,7 +118,7 @@ export function WithoutPanel({ memory }: { memory: MemoryField[] }) {
         </Card>
 
         <Caption>
-          The other “fix” is a cold start: it re-quizzes you with a 12-question intake. Most
+          The other "fix" is a cold start: it re-quizzes you with a 12-question intake. Most
           candidates drop off.
         </Caption>
       </Stack>

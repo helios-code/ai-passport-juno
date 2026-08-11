@@ -453,7 +453,7 @@ export function WithPanel({
                 </Code>
                 {refused.length > 0 && (
                   <Text fz="xs" c="danger.5">
-                    Refused: {refused.map(labelFor).join(", ")} — Juno never saw it.
+                    Refused: {refused.map(labelFor).join(", ")}. Juno never saw it.
                   </Text>
                 )}
               </Stack>
@@ -495,11 +495,11 @@ export function WithPanel({
                     </Text>
                   </Group>
                   <Text fz="sm" c="dark.2">
-                    “
+                    "
                     <Text span fw={700} c="dark.0" inherit>
                       {proposal.value}
                     </Text>
-                    ” — {proposal.rationale}
+                    ". {proposal.rationale}
                   </Text>
                   {proposal.status === "pending" ? (
                     <Group gap="sm">
@@ -531,7 +531,7 @@ export function WithPanel({
               onRevoke={() => grant && onRevoke(grant.grantId)}
               revoking={pending.revoke}
             />
-            <Caption>Revoke flips the grant to “revoked” live — the key stops working immediately.</Caption>
+            <Caption>Revoke flips the grant to "revoked" live. The key stops working immediately.</Caption>
           </Stack>
         )}
 
