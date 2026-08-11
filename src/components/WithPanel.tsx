@@ -19,7 +19,7 @@ import {
   prettyJson,
   shortTime,
 } from "@/lib/format";
-import { Button, Code, Dot, PrimitiveTag, SectionLabel, Switch } from "./ui";
+import { Button, Code, PrimitiveTag, SectionLabel, Switch } from "./ui";
 
 function resolve(memory: MemoryField[], paths: string[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -30,13 +30,32 @@ function resolve(memory: MemoryField[], paths: string[]): Record<string, string>
   return out;
 }
 
-function recommendation(scoped: Record<string, string>): string {
-  const parts: string[] = [];
-  if (scoped["style.preferences"]) parts.push("a navy tailored blazer over a crisp white tee");
-  if (scoped["profile.sizes"]) parts.push("cut to your size");
-  if (scoped["commerce.budget"]) parts.push("all under $300");
-  const body = parts.length ? parts.join(", ") : "a look from what you chose to share";
-  return `For Friday's dinner: ${body}.`;
+// Juno's brief to the hiring team — built ONLY from the fields the user shared.
+// Salary never appears here: it is the beyond-purpose field the user refuses.
+function junoBrief(scoped: Record<string, string>): string {
+  const skills = scoped["work.skills"];
+  const history = scoped["work.history"];
+  const role = scoped["goals.target_role"];
+  const clauses: string[] = [];
+  if (skills) clauses.push(`strong on ${skills}`);
+  if (history) clauses.push(history);
+  const lead = clauses.length ? clauses.join(", ") : "built from exactly what you chose to share";
+  const aim = role ? `, targeting ${role}` : "";
+  return `Brief to the hiring team: ${lead}${aim}.`;
+}
+
+// A quiet, emoji-free identity mark for the agent — replaces the old icon box.
+function Monogram({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  const box =
+    size === "lg" ? "h-12 w-12 text-base" : size === "sm" ? "h-8 w-8 text-[11px]" : "h-9 w-9 text-xs";
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center rounded-xl border border-passport/30 bg-passport-soft font-mono font-bold uppercase tracking-[0.14em] text-passport ${box}`}
+    >
+      JN
+    </span>
+  );
 }
 
 // -------------------------------------------------------------------- gate ---
@@ -67,9 +86,7 @@ function ApprovalGate({
     <div className="animate-rise-in flex flex-col gap-5">
       {/* app identity + purpose */}
       <div className="card flex items-start gap-4 rounded-2xl p-5">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-passport-soft text-2xl">
-          {request.appIcon}
-        </div>
+        <Monogram size="lg" />
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <h3 className="text-xl font-bold text-fg">{request.appName}</h3>
@@ -200,7 +217,7 @@ function ReceiptArtifact({
       {/* ticket header */}
       <div className="flex items-center justify-between gap-3 border-b border-dashed border-grant/40 bg-black/20 px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="text-2xl">{DEMO.app.appIcon}</span>
+          <Monogram />
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-fg">{receipt.appName}</span>
@@ -264,12 +281,19 @@ function ReceiptArtifact({
 
       {/* signature + revoke */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-grant/40 bg-black/20 px-5 py-4">
-        <div className="min-w-0">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-faint">signature</span>
-          <p className="truncate font-mono text-[12px] text-grant">{receipt.signature}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-faint">signature</span>
+            <p className="truncate font-mono text-[12px] text-grant">{receipt.signature}</p>
+          </div>
+          {!revoked && (
+            <span className="shrink-0 -rotate-6 select-none rounded-md border-2 border-grant/70 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-grant">
+              Verified
+            </span>
+          )}
         </div>
         <Button variant="ghost" onClick={onRevoke} busy={revoking} disabled={revoked}>
-          {revoked ? "Revoked ✓" : "Revoke access"}
+          {revoked ? "Revoked" : "Revoke access"}
         </Button>
       </div>
     </div>
@@ -282,14 +306,14 @@ function NextSessionPreview({ memory }: { memory: MemoryField[] }) {
   const scoped = resolve(memory, [...DEMO.app.reads]);
   return (
     <div className="animate-rise-in space-y-3 rounded-2xl border border-passport/30 bg-passport-soft/50 p-5">
-      <div className="flex items-center gap-2">
-        <span className="text-lg">{DEMO.app.appIcon}</span>
+      <div className="flex items-center gap-2.5">
+        <Monogram size="sm" />
         <SectionLabel tone="passport">Next session · consent compounds</SectionLabel>
       </div>
       <p className="text-[15px] leading-relaxed text-muted">
         Re-open {DEMO.app.appName} tomorrow. It asks once, you approve, and the scope it
         receives <span className="font-semibold text-fg">already carries what you taught it</span> —
-        no re-quiz, no slurp. Consent makes the agent smarter, not more annoying.
+        no re-intake, no slurp. Consent makes the agent smarter, not more annoying.
       </p>
       <Code className="!p-3 text-[12px]">{prettyJson(scoped)}</Code>
     </div>
@@ -341,7 +365,7 @@ export function WithPanel({
         />
       )}
 
-      {/* BEAT 2: granted -> scoped + recommend + propose write */}
+      {/* BEAT 2: granted -> scoped + brief + propose write */}
       {grant && (
         <div className="flex flex-col gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -355,16 +379,16 @@ export function WithPanel({
               <Code className="!p-3 text-[12px]">{prettyJson(scoped)}</Code>
               {refused.length > 0 && (
                 <p className="text-xs text-warn">
-                  Refused: {refused.map(labelFor).join(", ")} — Aria never saw it.
+                  Refused: {refused.map(labelFor).join(", ")} — Juno never saw it.
                 </p>
               )}
             </div>
             <div className="card space-y-2 rounded-2xl p-4">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{DEMO.app.appIcon}</span>
-                <span className="text-sm font-semibold text-fg">Aria recommends</span>
+              <div className="flex items-center gap-2.5">
+                <Monogram size="sm" />
+                <span className="text-sm font-semibold text-fg">Juno&apos;s brief</span>
               </div>
-              <p className="text-[15px] leading-relaxed text-muted">{recommendation(scoped)}</p>
+              <p className="text-[15px] leading-relaxed text-muted">{junoBrief(scoped)}</p>
             </div>
           </div>
 
@@ -381,7 +405,7 @@ export function WithPanel({
             >
               <div className="flex items-center gap-2">
                 <PrimitiveTag kind="context" />
-                <span className="text-sm font-semibold text-fg">Aria wants to remember something</span>
+                <span className="text-sm font-semibold text-fg">Juno wants to remember something</span>
               </div>
               <p className="text-[15px] text-muted">
                 “<span className="font-semibold text-fg">{proposal.value}</span>” —{" "}
@@ -398,7 +422,7 @@ export function WithPanel({
                 </div>
               ) : (
                 <p className={`font-mono text-xs uppercase tracking-wider ${writeAccepted ? "text-grant" : "text-faint"}`}>
-                  {writeAccepted ? "✓ saved — you own this memory" : "✕ declined — nothing written"}
+                  {writeAccepted ? "saved — you own this memory" : "declined — nothing written"}
                 </p>
               )}
             </div>

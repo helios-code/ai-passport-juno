@@ -32,7 +32,7 @@ export default function Home() {
       setPending((p) => ({ ...p, approve: true }));
       try {
         const { grant } = await api.approve(request.requestId, fields, duration);
-        // Aria acts on the scoped context, then proposes ONE memory write back.
+        // Juno acts on the scoped context, then proposes ONE memory write back.
         await api.proposeWrite(
           grant.grantId,
           DEMO.proposedWrite.path,

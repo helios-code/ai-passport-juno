@@ -137,11 +137,3 @@ export function Dot({ tone }: { tone: "danger" | "grant" | "passport" | "muted" 
   }[tone];
   return <span className={`inline-block h-2 w-2 rounded-full ${c}`} />;
 }
-
-export function Stamp({ children }: { children: ReactNode }) {
-  return (
-    <div className="pointer-events-none absolute right-4 top-4 animate-stamp-in select-none rounded-md border-2 border-danger/70 px-3 py-1 font-mono text-[12px] font-bold uppercase tracking-[0.2em] text-danger">
-      {children}
-    </div>
-  );
-}

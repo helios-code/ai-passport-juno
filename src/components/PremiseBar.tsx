@@ -23,8 +23,8 @@ export function PremiseBar({
           </div>
           <span className="hidden h-5 w-px bg-hairline sm:block" />
           <p className="hidden text-sm text-muted sm:block">
-            <span className="text-fg">{DEMO.app.appName} {DEMO.app.appIcon}</span>, an AI stylist,
-            needs to know you to pick Friday&apos;s outfit.
+            <span className="text-fg">{DEMO.app.appName}</span>, an AI recruiter,
+            needs to know you to brief the hiring team.
           </p>
         </div>
 

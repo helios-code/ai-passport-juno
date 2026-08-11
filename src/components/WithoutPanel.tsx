@@ -7,25 +7,25 @@ import { Button, Dot, SectionLabel } from "./ui";
 
 type Mode = "cold" | "slurp";
 
+// The cold-start interrogation: with no shared context, the agent re-asks
+// everything a recruiter would — twelve questions before it can act.
 const QUIZ = [
-  "What's your everyday style?",
-  "Formal or casual for evenings?",
-  "Your top size?",
-  "Your waist size?",
-  "Your shoe size?",
-  "Colours you avoid?",
-  "Colours you love?",
-  "Typical budget per item?",
-  "Preferred brands?",
-  "Fabrics you dislike?",
-  "Fit: slim, regular, relaxed?",
-  "Occasion you're dressing for?",
+  "Current title?",
+  "Years of experience?",
+  "Primary tech stack?",
+  "Current employer?",
+  "Current salary?",
+  "Target role?",
+  "Notice period?",
+  "Open to relocation?",
+  "Willing to travel?",
+  "Reason for leaving?",
+  "References available?",
+  "Expected salary?",
 ];
 
 function GrabbedRow({ field, index }: { field: MemoryField; index: number }) {
   const sensitive = field.sensitivity === "sensitive";
-  const shown =
-    field.path === "commerce.card_last4" ? `•••• ${field.value}` : field.value;
   return (
     <li
       className="animate-rise-in flex items-center justify-between gap-3 border-b border-white/5 px-4 py-2.5"
@@ -40,7 +40,7 @@ function GrabbedRow({ field, index }: { field: MemoryField; index: number }) {
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <span className={`truncate font-mono text-[13px] ${sensitive ? "text-danger" : "text-muted"}`}>
-          {shown}
+          {field.value}
         </span>
         {sensitive && (
           <span className="rounded border border-danger/40 bg-danger-soft px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-danger">
@@ -118,9 +118,9 @@ export function WithoutPanel({
       {mode === "cold" ? (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           <p className="text-[15px] leading-relaxed text-muted">
-            No shared context. Every app re-interrogates you from zero — a{" "}
-            <span className="font-semibold text-fg">12-question quiz</span> before it can
-            do anything. Most people quit.
+            No shared context. Every hiring tool re-interviews you from zero — a{" "}
+            <span className="font-semibold text-fg">12-question intake</span> before it can
+            do anything. Most candidates drop off.
           </p>
           <ol className="scroll-slim min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
             {QUIZ.map((q, i) => (
@@ -138,25 +138,25 @@ export function WithoutPanel({
             <span className="font-mono text-xs uppercase tracking-wider text-danger">
               0 of 12 answered
             </span>
-            <span className="text-sm font-semibold text-muted">Abandoned ✕</span>
+            <span className="text-sm font-semibold text-muted">Abandoned</span>
           </div>
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           <p className="text-[15px] leading-relaxed text-muted">
-            The other “fix”: one tap, and the app{" "}
+            The other “fix”: one tap, and the tool{" "}
             <span className="font-semibold text-danger">takes everything</span> — including
-            what it has no business seeing.
+            what no recruiter has any business seeing.
           </p>
 
           {!slurp ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-2xl border border-dashed border-danger/40 bg-black/20 p-8 text-center">
               <p className="max-w-sm text-sm text-muted">
-                “Connect your account for a personalised experience.” One button. No scope.
+                “Connect your profile to get matched faster.” One button. No scope.
                 No log.
               </p>
               <Button variant="danger" onClick={runSlurp} busy={busy}>
-                Connect account →
+                Connect profile →
               </Button>
             </div>
           ) : (
@@ -176,9 +176,11 @@ export function WithoutPanel({
               <div className="animate-rise-in space-y-2 rounded-xl border border-danger/40 bg-danger-soft p-4"
                 style={{ animationDelay: `${slurp.grabbed.length * 70 + 100}ms` }}>
                 <div className="flex items-center gap-2 text-danger">
-                  <span aria-hidden>⚠</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
+                    Warning
+                  </span>
                   <span className="text-sm font-bold">
-                    Silently shared with {slurp.sharedWith.length} partners
+                    Silently shared with {slurp.sharedWith.length} recruiters
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
