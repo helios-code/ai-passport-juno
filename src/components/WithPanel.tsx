@@ -250,6 +250,7 @@ function ReceiptArtifact({
   revoking: boolean;
 }) {
   const revoked = grant?.status === "revoked";
+  const [verified, setVerified] = useState(false);
   const reads = receipt.entries.filter((e) => e.kind === "read");
   const writes = receipt.entries.filter((e) => e.kind === "write");
   return (
@@ -344,7 +345,14 @@ function ReceiptArtifact({
               {receipt.signature}
             </Text>
           </Stack>
-          {!revoked && <VerifiedMark />}
+          {!revoked &&
+            (verified ? (
+              <VerifiedMark />
+            ) : (
+              <Button variant="subtle" color="grant" size="xs" onClick={() => setVerified(true)}>
+                Verify signature
+              </Button>
+            ))}
         </Group>
         <Button variant="default" size="xs" loading={revoking} disabled={revoked} onClick={onRevoke}>
           {revoked ? "Revoked" : "Revoke access"}
