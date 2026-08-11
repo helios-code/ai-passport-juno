@@ -1,30 +1,30 @@
 import { DEMO } from "./contract";
 
-// Human labels for dotted memory paths.
+// Human labels for dotted memory paths (JUNO recruitment vertical).
 const LABELS: Record<string, string> = {
-  "style.preferences": "Style preferences",
-  "profile.sizes": "Sizes",
-  "commerce.budget": "Budget",
-  "taste.palette": "Colour palette",
-  "goals.occasion": "Occasion",
+  "work.skills": "Skills",
+  "work.history": "Work history",
+  "work.cv": "CV",
+  "work.references": "References",
+  "goals.target_role": "Target role",
+  "goals.mobility": "Mobility",
+  "profile.current_salary": "Current salary",
+  "profile.employer": "Current employer",
   "profile.dob": "Date of birth",
-  "commerce.card_last4": "Payment card",
-  "profile.employer": "Employer",
-  "commerce.savings": "Savings",
-  "purchases.history": "Past purchases",
 };
 
 export function labelFor(path: string): string {
   return LABELS[path] ?? path;
 }
 
-// The namespace prefix, shown as a small mono tag (e.g. "style", "commerce").
+// The namespace prefix, shown as a small mono tag (e.g. "work", "profile").
 export function namespaceOf(path: string): string {
   return path.split(".")[0] ?? path;
 }
 
 // The field the demo user denies to prove per-field control (contract SSOT).
-// It sits "beyond purpose": Aria asks for it but doesn't need it to style an outfit.
+// It sits "beyond purpose": Juno asks for it but doesn't need it to brief the
+// hiring team — salary never belongs in the brief.
 export function isOverreach(path: string): boolean {
   return path === DEMO.refusableField;
 }

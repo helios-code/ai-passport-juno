@@ -41,23 +41,14 @@ const config: Config = {
           "60%": { opacity: "1" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
-        "stamp-in": {
-          "0%": { opacity: "0", transform: "rotate(-6deg) scale(1.4)" },
-          "70%": { opacity: "1", transform: "rotate(-6deg) scale(0.94)" },
-          "100%": { opacity: "1", transform: "rotate(-6deg) scale(1)" },
-        },
         "pulse-soft": {
           "0%,100%": { opacity: "1" },
           "50%": { opacity: "0.45" },
-        },
-        shimmer: {
-          "100%": { transform: "translateX(100%)" },
         },
       },
       animation: {
         "rise-in": "rise-in 0.5s cubic-bezier(0.22,1,0.36,1) both",
         "receipt-in": "receipt-in 0.6s cubic-bezier(0.22,1,0.36,1) both",
-        "stamp-in": "stamp-in 0.45s cubic-bezier(0.34,1.56,0.64,1) both",
         "pulse-soft": "pulse-soft 1.8s ease-in-out infinite",
       },
     },

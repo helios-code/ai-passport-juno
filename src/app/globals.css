@@ -16,22 +16,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Ground: a sober, portable-internet field — deep ink with two faint auras,
-   one indigo (the governed side), one rose (the ungoverned side). */
+/* Ground: a flat, deep-ink field — the editorial surface is the ink itself;
+   hierarchy comes from type and hairlines, never from tinted fills. */
 body {
   background-color: #0a0a0f;
-  background-image:
-    radial-gradient(
-      120% 80% at 82% 0%,
-      rgba(99, 102, 241, 0.1),
-      transparent 60%
-    ),
-    radial-gradient(
-      110% 80% at 12% 4%,
-      rgba(244, 63, 94, 0.07),
-      transparent 55%
-    );
-  background-attachment: fixed;
   min-height: 100dvh;
 }
 
@@ -39,19 +27,9 @@ body {
   .text-balance {
     text-wrap: balance;
   }
-  .grid-hairline {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-  /* Frosted, hairline-bordered surface — the ego.ist card idiom. */
+  /* Flat, hairline-bordered surface — the ego.ist card idiom. */
   .card {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.035),
-      rgba(255, 255, 255, 0.012)
-    );
+    background: rgba(255, 255, 255, 0.025);
     border: 1px solid rgba(255, 255, 255, 0.09);
     backdrop-filter: blur(8px);
   }
