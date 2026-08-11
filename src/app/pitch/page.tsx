@@ -32,6 +32,10 @@ const SLIDES: { id: string; render: () => ReactNode }[] = [
         <Text fz={{ base: 16, md: 18 }} c="dark.2" maw={640}>
           Consent-gated context for AI agents. Demo: Juno, an AI recruiter.
         </Text>
+        <Text fz={{ base: 15, md: 17 }} c="dark.3" maw={620} style={{ lineHeight: 1.5 }}>
+          Like the Allow / Deny popup on your phone — but for AI. One field at a time, with a
+          receipt.
+        </Text>
       </Stack>
     ),
   },

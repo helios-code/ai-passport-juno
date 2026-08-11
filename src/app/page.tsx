@@ -109,6 +109,10 @@ export default function Home() {
             </Text>
             .
           </Title>
+          <Text fz={{ base: "sm", md: "md" }} c="dark.2" maw={760} style={{ textWrap: "balance" }}>
+            Like the Allow / Deny popup on your phone — but for AI. One field at a time, with a
+            receipt.
+          </Text>
           <Group gap={8}>
             {DEMO.app.reads.map((path) => {
               const refuse = isOverreach(path);
@@ -140,6 +144,35 @@ export default function Home() {
               );
             })}
           </Group>
+          <Group gap="lg" mt={4}>
+            {[
+              "Juno asks for 4 fields",
+              "You deny your salary",
+              "It applies with 3 — you keep a receipt",
+            ].map((step, i) => (
+              <Group key={i} gap={8} wrap="nowrap">
+                <Box
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: "50%",
+                    border: "1px solid var(--mantine-color-dark-4)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Text ff="monospace" fz={11} fw={700} c="grant.5">
+                    {i + 1}
+                  </Text>
+                </Box>
+                <Text fz="sm" c="dark.1">
+                  {step}
+                </Text>
+              </Group>
+            ))}
+          </Group>
           <Caption>
             The money-shot: keep Current salary off. It never reaches Juno — and the signed receipt
             proves it. Compare the two sides below.
@@ -148,6 +181,9 @@ export default function Home() {
       </Box>
 
       {/* Split-screen visible at entry — no click, no tabs. */}
+      <Box px={{ base: "md", md: "xl" }} pt="md" maw={1600} mx="auto">
+        <Caption>Same request, both sides. Left: it takes everything. Right: you chose.</Caption>
+      </Box>
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing={0} maw={1600} mx="auto">
         <WithoutPanel memory={state.memory} />
         <WithPanel
