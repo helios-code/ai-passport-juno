@@ -110,7 +110,7 @@ export default function Home() {
             .
           </Title>
           <Text fz={{ base: "sm", md: "md" }} c="dark.2" maw={760} style={{ textWrap: "balance" }}>
-            Like the Allow / Deny popup on your phone — but for AI. One field at a time, with a
+            Like the Allow / Deny popup on your phone, but for AI. One field at a time, with a
             receipt.
           </Text>
           <Group gap={8}>
@@ -148,7 +148,7 @@ export default function Home() {
             {[
               "Juno asks for 4 fields",
               "You deny your salary",
-              "It applies with 3 — you keep a receipt",
+              "It applies with 3, you keep a receipt",
             ].map((step, i) => (
               <Group key={i} gap={8} wrap="nowrap">
                 <Box
