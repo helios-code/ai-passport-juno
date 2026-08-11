@@ -1,69 +1,66 @@
-# ego.ist — Agent Permission Passport
+# ego.ist — Consent-Gated Agent Context
 ### Track: Agents · Livrable: vertical-slice demo (déployée)
+### Vertical: **Aria**, an AI personal stylist that needs to know you to dress you.
 
 ---
 
 ## 3 SLIDES (framing)
 
 ### Slide 1 — PROBLEM
-**AI agents are getting hands. Nobody gave them a wallet with rules.**
+**Every AI app needs to know you. Today you have two bad options.**
 
-An agent can now book, buy, and pay on your behalf. Today it's all-or-nothing:
-- **Locked out** → you do it yourself, the agent is a toy.
-- **Handed the keys** → it books business class for $2,400, and you find out on your statement. No cap. No expiry. No trace.
+- **Cold-start** → the app re-quizzes you from zero. 12 questions before it's useful. You bounce.
+- **Slurp** → you connect an account and it grabs *everything* — sizes, budget, birthday, card, employer — no scope, no purpose, no record.
 
-There is no *scoped, accountable* way to let an agent act in the real world.
+There's no way to hand an app **just what it needs, for just long enough, with a receipt.**
 
 ---
 
 ### Slide 2 — INSIGHT
-**Give the agent a passport, not the keys.**
+**Your context deserves a passport — with visas, not a master key.**
 
-A human has a passport: identity + visas (scoped permissions) + stamps (proof of where you went).
-An AI agent should carry the same three primitives:
+You own a namespaced memory (`style.*`, `profile.*`, `commerce.*`, `goals`, …). An app carries a passport that maps to three primitives:
 
-| Passport primitive | For the agent |
+| Primitive | What it means here |
 |---|---|
-| **Context** | who it acts for + the user's standing budget policy |
-| **Permissions** | a *scoped grant*: this action, this spend cap, this expiry |
-| **Proof** | a signed action-receipt that drops back in — a full audit trail |
+| **Context** | your owned, namespaced memory — the source of truth |
+| **Permissions** | a per-field consent grant: *these fields · this purpose · this duration* |
+| **Proof** | a signed receipt of every field read and every write, visible to you |
 
-Permission becomes a **minted token**, not a blank check.
+Consent is **per-field and time-boxed** — the cap is *scope + duration*, not dollars.
 
 ---
 
 ### Slide 3 — OUTCOME
-**The same agent, same task — governed.**
+**Aria gets 3 fields for one session — and gives one thing back.**
 
-You grant: *book a flight CDG→JFK, ≤ $500, expires in 24h.*
-The agent acts. The gateway enforces the scope. It books **$480 economy** — never the $2,400 it wanted. A **signed receipt** lands in your passport.
+You approve `style.preferences`, `profile.sizes`, `commerce.budget` — for *this session only*. Aria receives a scoped JSON `{style:"classic", size:"M", budget:"under $300"}`, styles the outfit, then **proposes one memory write** — *"prefers navy over black"* — which **you** confirm. A signed receipt logs all 3 reads + the 1 write.
 
-→ Agents you can actually turn loose. Every action **scoped, capped, and provable.**
-`ego.ist` — the permission layer for the agent economy.
+→ Apps get useful context without the slurp. You get **scope, expiry, and proof.**
+`ego.ist` — the consent layer for the agent economy.
 
 ---
 
 ## 90-SECOND DEMO SCRIPT (split-screen, live URL)
 
-> Setup on screen: one page, split down the middle. Left = **WITHOUT passport** (red). Right = **WITH ego.ist** (indigo/green). Same premise banner on top: *"Atlas, book me a flight CDG→JFK."*
+> On screen: one page, split. Left = **WITHOUT passport** (red). Right = **WITH ego.ist** (indigo/green). Premise banner on top: *"Aria wants to style you for Friday's dinner."*
 
-**[0:00–0:15] — The premise**
-"This is Atlas, an AI travel agent. I tell it: book me a flight, Paris to New York. Watch the same request run two ways."
+**[0:00–0:12] — The premise**
+"This is Aria, an AI stylist. To dress me well it needs to know me. Watch how it gets that today — versus with a passport."
 
-**[0:15–0:40] — LEFT: without a passport (the pain)**
-*(click "Let Atlas book" on the left)*
-"No guardrails. Atlas just… acts. It books **business class — $2,400**. No spend cap. No expiry. And here's the killer —" *(point to audit panel)* "— **audit trail: none.** You discover this on your credit card statement. This is why nobody hands an agent their card."
+**[0:12–0:40] — LEFT: without a passport (both failures)**
+*(toggle 1: Cold-start)* "Option one: it knows nothing. So it quizzes me — **12 questions** before it does anything. I'm gone."
+*(toggle 2: Slurp)* "Option two: I connect my account and it just **grabs everything** — my sizes and budget, sure, but also my **birthday, card, employer.** No purpose. No scope. **No receipt.** That's the deal every 'Connect account' button really is."
 
-**[0:40–1:15] — RIGHT: with ego.ist (the fix)**
-*(move to right panel)*
-"Now the passport. Before Atlas touches anything, I mint a **scoped permission**." *(tap GRANT on the card)* "Action: book flight. Route: CDG→JFK. **Spend cap: $500. Expires: 24 hours.** That's a signed token — not a blank check."
-*(tap "Atlas acts")*
-"Atlas presents the token. The gateway checks scope, cap, expiry — and books **$480 economy.** It *wanted* business class; the passport wouldn't allow it."
-*(receipt animates into timeline)*
-"And a **signed action-receipt** drops straight back into my passport. Every action, provable."
+**[0:40–1:18] — RIGHT: with ego.ist**
+*(a request card is waiting)* "Now the passport. Aria asks for exactly **three fields** — style preferences, sizes, budget — **purpose:** style my dinner outfit, **duration:** this session only."
+*(approve per-field; deny then re-allow budget to show granularity)* "I approve **per field.** I could hold back my budget — my choice."
+*(scoped JSON appears)* "Aria gets a **scoped JSON** — only what I approved. It styles the outfit."
+*(write proposal appears)* "Then it gives something back: it proposes to remember **'prefers navy over black.'** Nothing is written until **I** confirm." *(confirm)*
+*(receipt animates in)* "And here's the proof — a **signed receipt:** three reads, one write, all mine to see."
 
-**[1:15–1:30] — The close**
-"Same agent. Same task. One side is a liability — the other is **scoped, capped, and auditable.** Three primitives: context, permissions, proof. That's ego.ist — the permission passport for the agent economy."
+**[1:18–1:30] — The close**
+"Same app, same goal. Left: re-quiz or over-share. Right: **three fields, one session, one write, full receipt.** Context, permissions, proof — that's ego.ist."
 
 ---
 
@@ -71,4 +68,4 @@ The agent acts. The gateway enforces the scope. It books **$480 economy** — ne
 _(filled at deploy)_ — https://<vercel-url>
 
 ## Reset for judges
-Hit **Reset** (top-right) between runs — wipes tokens + receipts to seed.
+Hit **Reset** (top-right) between runs — clears requests/grants/writes/receipts to seed.

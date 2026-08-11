@@ -1,129 +1,202 @@
 // ============================================================================
-// EGO.IST — Agent Permission Passport — SHARED CONTRACT
-// Single source of truth for the passport layer. Frontend + backend build here.
-// Passport layer is MOCKED (no public SDK). Three primitives: context / permissions / proof.
+// EGO.IST — Consent-Gated Agent Context — SHARED CONTRACT  (v2, founder recal)
+// SSOT for the passport layer. Frontend + backend build to this.
+// Passport is MOCKED (no public SDK). Three primitives: context / permissions / proof.
+//
+// CONCEPT: an app/agent needs to know things ABOUT the user to act well.
+//   WITHOUT a passport -> cold-start (re-quiz the user) OR slurp everything (over-share).
+//   WITH ego.ist      -> app requests SPECIFIC fields + purpose + duration;
+//                        user approves PER-FIELD; a scoped JSON returns; the app
+//                        proposes ONE memory write the user validates; every read
+//                        and write lands in a signed receipt the user can see.
+//
+// VERTICAL (demo): "Aria", an AI personal stylist, wants to recommend an outfit.
 // ============================================================================
 
-// ---- Primitive 1: CONTEXT — who the user is + their standing policy --------
-export interface PassportContext {
+// ---- Namespaces the passport owns (founder's real set) ---------------------
+export type Namespace =
+  | "goals"
+  | "knowledge"
+  | "purchases"
+  | "preferences"
+  | "taste"
+  | "apps"
+  | "style"
+  | "profile"
+  | "commerce";
+
+export type Sensitivity = "normal" | "sensitive";
+
+// ---- Primitive 1: CONTEXT — the user's owned, namespaced memory -------------
+export interface MemoryField {
+  path: string; // dotted, e.g. "style.preferences", "profile.sizes", "commerce.budget"
+  value: string;
+  sensitivity: Sensitivity; // sensitive fields make "slurp everything" feel bad
+  updatedAt: string; // ISO
+}
+
+export interface PassportIdentity {
   userId: string;
   displayName: string;
-  homeAirport: string; // e.g. "CDG"
-  budgetPolicy: {
-    // hard ceiling the user will NEVER let an agent exceed, regardless of grant
-    absoluteMaxUsd: number;
-    currency: "USD";
-  };
+  handle: string; // e.g. "alex.ego.ist"
 }
 
-// ---- Primitive 2: PERMISSIONS — a scoped grant minted by the user ----------
-export type PassportAction = "book_flight";
+// ---- Primitive 2: PERMISSIONS — a per-field consent grant -------------------
+export type Duration = "session" | "24h" | "persistent";
 
-export interface GrantScope {
-  action: PassportAction;
-  // action-specific constraints. For book_flight:
-  route: { from: string; to: string }; // e.g. { from: "CDG", to: "JFK" }
-  cabin?: "economy" | "premium" | "business" | "first"; // optional ceiling
+// What an app asks for BEFORE it can read anything.
+export interface AccessRequest {
+  requestId: string;
+  appId: string;
+  appName: string;
+  appIcon?: string; // emoji or short label for the UI
+  reads: string[]; // requested field paths, e.g. ["style.preferences","profile.sizes","commerce.budget"]
+  purpose: string; // human sentence: why it wants them
+  duration: Duration;
+  createdAt: string;
+  status: "pending" | "approved" | "denied";
 }
 
-export interface PermissionToken {
-  tokenId: string; // uuid
-  passportUserId: string;
-  scope: GrantScope;
-  spendCapUsd: number; // e.g. 500
-  currency: "USD";
-  issuedAt: string; // ISO
-  expiresAt: string; // ISO
-  nonce: string;
-  signature: string; // MOCK signature over the payload (see signToken)
-  status: "active" | "consumed" | "revoked" | "expired";
+// The user's per-field decision on a request.
+export interface ApprovalDecision {
+  requestId: string;
+  approvedFields: string[]; // subset of AccessRequest.reads the user allowed
+  duration: Duration; // user may downgrade (e.g. persistent -> session)
 }
 
-// ---- Primitive 3: PROOF — a signed action-receipt back in the passport -----
-export interface ActionReceipt {
-  receiptId: string; // uuid
-  tokenId: string; // token that authorized the action
-  passportUserId: string;
-  action: PassportAction;
-  outcome: "executed" | "denied";
-  denialReason?: string; // present when denied
-  detail: {
-    // book_flight specifics
-    route: { from: string; to: string };
-    cabin: string;
-    carrier: string;
-    flightNo: string;
-    amountUsd: number;
-  };
-  timestamp: string; // ISO
+// The minted grant = the scoped, time-boxed key the app holds afterwards.
+export interface ContextGrant {
+  grantId: string;
+  appId: string;
+  appName: string;
+  approvedFields: string[];
+  purpose: string;
+  duration: Duration;
+  issuedAt: string;
+  expiresAt: string | null; // null when persistent
+  signature: string; // MOCK signature over the grant payload
+  status: "active" | "expired" | "revoked";
+}
+
+// The scoped JSON the app actually receives — ONLY approved fields resolved.
+export type ScopedContext = Record<string, string>; // { "style.preferences": "classic minimal", ... }
+
+// ---- Primitive 2b: proposed memory WRITE (app gives back, user validates) ---
+export interface WriteProposal {
+  proposalId: string;
+  grantId: string;
+  path: string; // field to write, e.g. "style.preferences"
+  value: string; // e.g. "prefers navy over black"
+  rationale: string; // why the app learned this
+  createdAt: string;
+  status: "pending" | "accepted" | "rejected";
+}
+
+// ---- Primitive 3: PROOF — signed receipt of every read + write -------------
+export interface ReceiptEntry {
+  kind: "read" | "write";
+  path: string;
+  value?: string; // resolved value for reads, written value for writes
+  timestamp: string;
+}
+
+export interface AccessReceipt {
+  receiptId: string;
+  grantId: string;
+  appName: string;
+  purpose: string;
+  duration: Duration;
+  entries: ReceiptEntry[]; // the reads (on approve) + writes (on confirm)
   signature: string; // MOCK signature over the receipt
-}
-
-// ---- Agent-side booking sim types ------------------------------------------
-export interface FlightOption {
-  carrier: string;
-  flightNo: string;
-  route: { from: string; to: string };
-  cabin: "economy" | "premium" | "business" | "first";
-  priceUsd: number;
-  depart: string; // ISO
-  arrive: string; // ISO
+  createdAt: string;
 }
 
 // ============================================================================
 // API SURFACE (route handlers under /api). Request/response shapes.
 // ============================================================================
 
-// POST /api/passport/grant  — user mints a scoped permission token
-export interface GrantRequest {
-  action: PassportAction;
-  route: { from: string; to: string };
-  spendCapUsd: number;
-  ttlMinutes: number; // e.g. 1440 = 24h
-  cabin?: GrantScope["cabin"];
-}
-export interface GrantResponse {
-  token: PermissionToken;
-}
-
-// POST /api/agent/book — agent attempts a booking.
-//   WITH passport  -> include tokenId; gateway enforces scope+cap+expiry, mints receipt.
-//   WITHOUT passport (mode:"rogue") -> no token; agent overspends, NO receipt, NO trace.
-export interface BookRequest {
-  mode: "passport" | "rogue";
-  tokenId?: string; // required when mode="passport"
-  desiredRoute: { from: string; to: string };
-  // what the (naive/greedy) agent WANTS to book by default:
-  preferredCabin?: "economy" | "premium" | "business" | "first";
-}
-export interface BookResponse {
-  mode: "passport" | "rogue";
-  outcome: "executed" | "denied";
-  denialReason?: string;
-  chosen?: FlightOption; // the flight the agent booked (or tried to)
-  amountUsd: number;
-  receipt?: ActionReceipt; // ONLY in passport mode
-  // rogue mode surfaces the damage explicitly for the demo:
-  rogueDamage?: { overspendUsd: number; auditTrail: "none" };
-}
-
-// GET /api/passport/state — full passport snapshot for the UI
+// GET /api/passport/state — full snapshot for the UI
 export interface PassportStateResponse {
-  context: PassportContext;
-  tokens: PermissionToken[];
-  receipts: ActionReceipt[];
+  identity: PassportIdentity;
+  memory: MemoryField[]; // everything the passport holds (approved or not)
+  requests: AccessRequest[];
+  grants: ContextGrant[];
+  proposals: WriteProposal[];
+  receipts: AccessReceipt[];
 }
 
-// POST /api/demo/reset — wipe tokens+receipts back to seed (for clean re-runs)
+// POST /api/app/request — an app asks for fields. (Demo seeds Aria's request.)
+export interface AppRequestBody {
+  appId: string;
+  appName: string;
+  appIcon?: string;
+  reads: string[];
+  purpose: string;
+  duration: Duration;
+}
+export interface AppRequestResponse {
+  request: AccessRequest;
+}
 
-// ---- Demo constants (keep the two sides visually comparable) ----------------
+// POST /api/passport/approve — user approves per-field -> mint grant + scoped JSON + read receipt
+export interface ApproveBody {
+  requestId: string;
+  approvedFields: string[];
+  duration: Duration;
+}
+export interface ApproveResponse {
+  grant: ContextGrant;
+  scoped: ScopedContext; // exactly the approved fields, resolved
+  receipt: AccessReceipt; // read entries logged
+}
+
+// POST /api/app/propose-write — app proposes ONE memory write it learned
+export interface ProposeWriteBody {
+  grantId: string;
+  path: string;
+  value: string;
+  rationale: string;
+}
+export interface ProposeWriteResponse {
+  proposal: WriteProposal;
+}
+
+// POST /api/passport/confirm-write — user validates (or rejects) the write
+export interface ConfirmWriteBody {
+  proposalId: string;
+  accept: boolean;
+}
+export interface ConfirmWriteResponse {
+  proposal: WriteProposal;
+  receipt: AccessReceipt | null; // updated receipt with the write entry when accepted
+}
+
+// POST /api/app/slurp — the OVER-SHARE anti-pattern (WITHOUT passport, "slurp" mode)
+//   No consent, no scope, no receipt: returns EVERY field incl. sensitive ones.
+export interface SlurpResponse {
+  grabbed: MemoryField[]; // all of them
+  consent: "none";
+  receipt: "none";
+}
+
+// POST /api/demo/reset — wipe requests/grants/proposals/receipts + writes back to seed
+
+// ---- Demo constants (keep both sides comparable) ---------------------------
 export const DEMO = {
-  route: { from: "CDG", to: "JFK" },
-  spendCapUsd: 500,
-  ttlMinutes: 1440,
-  // rogue agent's greedy default when unconstrained:
-  rogueCabin: "business" as const,
-  rogueAmountUsd: 2400,
-  // compliant booking the gateway allows:
-  compliantAmountUsd: 480,
+  app: {
+    appId: "aria-stylist",
+    appName: "Aria",
+    appIcon: "👗",
+    purpose: "Style an outfit for your dinner on Friday",
+    reads: ["style.preferences", "profile.sizes", "commerce.budget"],
+    duration: "session" as Duration,
+  },
+  // the write Aria proposes after recommending:
+  proposedWrite: {
+    path: "style.preferences",
+    value: "prefers navy over black",
+    rationale: "You picked 3 navy items and skipped every black one.",
+  },
+  // cold-start pain: how many quiz questions the app asks with no passport
+  coldStartQuestions: 12,
 } as const;
