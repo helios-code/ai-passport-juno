@@ -2,6 +2,20 @@
 
 import { useMemo, useState } from "react";
 import {
+  Badge,
+  Box,
+  Button,
+  Card,
+  Code,
+  Group,
+  SegmentedControl,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Text,
+  Title,
+} from "@mantine/core";
+import {
   DEMO,
   type AccessReceipt,
   type AccessRequest,
@@ -19,7 +33,7 @@ import {
   prettyJson,
   shortTime,
 } from "@/lib/format";
-import { Button, Code, PrimitiveTag, SectionLabel, Switch } from "./ui";
+import { Caption, Monogram, PrimitiveTag, SectionLabel, VerifiedMark } from "./ui";
 
 function resolve(memory: MemoryField[], paths: string[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -30,8 +44,8 @@ function resolve(memory: MemoryField[], paths: string[]): Record<string, string>
   return out;
 }
 
-// Juno's brief to the hiring team — built ONLY from the fields the user shared.
-// Salary never appears here: it is the beyond-purpose field the user refuses.
+// Juno's brief to the hiring team — built ONLY from shared fields. Salary never
+// appears here: it is the beyond-purpose field the user refuses.
 function junoBrief(scoped: Record<string, string>): string {
   const skills = scoped["work.skills"];
   const history = scoped["work.history"];
@@ -42,20 +56,6 @@ function junoBrief(scoped: Record<string, string>): string {
   const lead = clauses.length ? clauses.join(", ") : "built from exactly what you chose to share";
   const aim = role ? `, targeting ${role}` : "";
   return `Brief to the hiring team: ${lead}${aim}.`;
-}
-
-// A quiet, emoji-free identity mark for the agent — replaces the old icon box.
-function Monogram({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
-  const box =
-    size === "lg" ? "h-12 w-12 text-base" : size === "sm" ? "h-8 w-8 text-[11px]" : "h-9 w-9 text-xs";
-  return (
-    <span
-      aria-hidden
-      className={`grid shrink-0 place-items-center rounded-xl border border-passport/30 bg-passport-soft font-mono font-bold uppercase tracking-[0.14em] text-passport ${box}`}
-    >
-      JN
-    </span>
-  );
 }
 
 // -------------------------------------------------------------------- gate ---
@@ -71,8 +71,8 @@ function ApprovalGate({
   onApprove: (fields: string[], duration: Duration) => void;
   busy: boolean;
 }) {
-  // The refusable field starts OFF so the deny is visible on screen from the
-  // first frame (the money-shot) — no reliance on the presenter toggling it.
+  // Salary starts OFF so the deny — the money-shot — is on screen from the first
+  // frame, before anyone touches anything.
   const [enabled, setEnabled] = useState<Record<string, boolean>>(
     Object.fromEntries(request.reads.map((p) => [p, p !== DEMO.refusableField])),
   );
@@ -80,119 +80,159 @@ function ApprovalGate({
 
   const approvedFields = request.reads.filter((p) => enabled[p]);
   const scoped = useMemo(() => resolve(memory, approvedFields), [memory, approvedFields.join(",")]);
-  const refusedCount = request.reads.length - approvedFields.length;
+  const refused = request.reads.filter((p) => !enabled[p]);
 
   return (
-    <div className="animate-rise-in flex flex-col gap-5">
-      {/* app identity + purpose */}
-      <div className="card flex items-start gap-4 rounded-2xl p-5">
-        <Monogram size="lg" />
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold text-fg">{request.appName}</h3>
-            <span className="rounded-full border border-hairline px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
-              wants access
-            </span>
-          </div>
-          <p className="text-[15px] leading-snug text-muted">{request.purpose}</p>
-        </div>
-      </div>
+    <Stack gap="md">
+      {/* identity + purpose */}
+      <Card withBorder radius="md" padding="md" bg="transparent">
+        <Group align="flex-start" wrap="nowrap" gap="md">
+          <Monogram size={44} />
+          <Stack gap={4} style={{ minWidth: 0 }}>
+            <Group gap={8}>
+              <Text fz="lg" fw={700} c="dark.0">
+                {request.appName}
+              </Text>
+              <Badge variant="default" radius="sm" ff="monospace" tt="uppercase">
+                wants access
+              </Badge>
+            </Group>
+            <Text fz="sm" c="dark.2">
+              {request.purpose}
+            </Text>
+          </Stack>
+        </Group>
+      </Card>
 
-      {/* per-field toggles — the hero interaction */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
+      {/* per-field toggles */}
+      <Stack gap={8}>
+        <Group justify="space-between">
           <SectionLabel>Approve field by field</SectionLabel>
-          <span className="font-mono text-[11px] text-faint">
+          <Text ff="monospace" fz={11} c="dark.2">
             {approvedFields.length}/{request.reads.length} sharing
-          </span>
-        </div>
+          </Text>
+        </Group>
         {request.reads.map((path) => {
           const on = enabled[path];
           const over = isOverreach(path);
           const value = memory.find((m) => m.path === path)?.value ?? "—";
           return (
-            <div
+            <Card
               key={path}
-              className={`flex items-center justify-between gap-4 rounded-xl border p-4 transition-all ${
-                on
+              withBorder
+              radius="md"
+              padding="sm"
+              style={{
+                borderColor: on
                   ? over
-                    ? "border-warn/40 bg-warn/[0.06]"
-                    : "border-passport/30 bg-passport-soft"
-                  : "border-danger/30 bg-danger-soft"
-              }`}
+                    ? "var(--mantine-color-amber-6)"
+                    : "var(--mantine-color-grant-7)"
+                  : "var(--mantine-color-danger-6)",
+                background: on
+                  ? over
+                    ? "rgba(245,158,11,0.06)"
+                    : "rgba(34,197,94,0.06)"
+                  : "rgba(220,38,38,0.07)",
+              }}
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-faint">
-                    {namespaceOf(path)}
-                  </span>
-                  <span
-                    className={`text-[15px] font-semibold ${
-                      on ? "text-fg" : "text-danger line-through"
-                    }`}
-                  >
-                    {labelFor(path)}
-                  </span>
-                  {over && (
-                    <span className="rounded border border-warn/50 bg-warn/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-warn">
-                      beyond purpose
-                    </span>
-                  )}
-                </div>
-                <p className={`truncate text-sm ${on ? "text-muted" : "text-danger line-through"}`}>
-                  {on ? value : "refused — stays private"}
-                </p>
-              </div>
-              <Switch
-                checked={on}
-                onChange={(v) => setEnabled((e) => ({ ...e, [path]: v }))}
-                label={`Share ${labelFor(path)}`}
-                tone={over ? "danger" : "passport"}
-              />
-            </div>
+              <Group justify="space-between" wrap="nowrap">
+                <Stack gap={2} style={{ minWidth: 0 }}>
+                  <Group gap={8} wrap="nowrap">
+                    <Text ff="monospace" fz={10} c="dark.3" tt="uppercase" style={{ letterSpacing: "0.08em" }}>
+                      {namespaceOf(path)}
+                    </Text>
+                    <Text fz="sm" fw={600} c={on ? "dark.0" : "danger.5"} td={on ? undefined : "line-through"}>
+                      {labelFor(path)}
+                    </Text>
+                    {over && (
+                      <Badge color="danger" variant="light" radius="sm" ff="monospace" tt="uppercase" fz={9}>
+                        sensitive
+                      </Badge>
+                    )}
+                  </Group>
+                  <Text fz="xs" c={on ? "dark.2" : "danger.5"} td={on ? undefined : "line-through"} truncate>
+                    {on ? value : "refused — stays in your passport"}
+                  </Text>
+                </Stack>
+                <Switch
+                  checked={on}
+                  onChange={(e) => setEnabled((s) => ({ ...s, [path]: e.currentTarget.checked }))}
+                  color={over ? "danger" : "grant"}
+                  aria-label={`Share ${labelFor(path)}`}
+                />
+              </Group>
+            </Card>
           );
         })}
-        {refusedCount > 0 && (
-          <p className="px-1 text-sm font-medium text-danger">
-            {refusedCount} field{refusedCount > 1 ? "s" : ""} refused — never leaves your passport.
-          </p>
-        )}
-      </div>
+      </Stack>
+
+      {/* MONEY-SHOT — legible at rest (salary defaults off) */}
+      <Card withBorder radius="md" padding="md" style={{ borderColor: "var(--mantine-color-danger-6)", background: "rgba(220,38,38,0.08)" }}>
+        <Stack gap={8}>
+          <Group gap={8}>
+            {refused.map((p) => (
+              <Text
+                key={p}
+                ff="monospace"
+                fz={12}
+                fw={700}
+                c="danger.5"
+                td="line-through"
+                px={8}
+                py={3}
+                style={{ border: "1px solid var(--mantine-color-danger-6)", borderRadius: "var(--mantine-radius-sm)" }}
+              >
+                {labelFor(p)}
+              </Text>
+            ))}
+            {refused.length === 0 && (
+              <Text fz="sm" c="amber.5" fw={600}>
+                Nothing refused — toggle a field off to see the money-shot.
+              </Text>
+            )}
+          </Group>
+          <Text fz="md" fw={700} c="dark.0">
+            Juno will receive {approvedFields.length} of {request.reads.length}. Your salary never
+            leaves your passport.
+          </Text>
+        </Stack>
+      </Card>
 
       {/* duration + live scope preview */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+        <Stack gap={6}>
           <SectionLabel>Duration</SectionLabel>
-          <div className="inline-flex rounded-xl border border-hairline bg-black/30 p-1">
-            {(["session", "24h", "persistent"] as Duration[]).map((d) => (
-              <button
-                key={d}
-                onClick={() => setDuration(d)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  duration === d ? "bg-passport/20 text-passport" : "text-muted hover:text-fg"
-                }`}
-              >
-                {durationLabel(d)}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-2">
+          <SegmentedControl
+            value={duration}
+            onChange={(v) => setDuration(v as Duration)}
+            color="grant"
+            size="xs"
+            data={[
+              { label: "session", value: "session" },
+              { label: "24h", value: "24h" },
+              { label: "persistent", value: "persistent" },
+            ]}
+          />
+        </Stack>
+        <Stack gap={6}>
           <SectionLabel>Scope returned to {request.appName}</SectionLabel>
-          <Code className="!p-3 text-[12px]">{prettyJson(scoped)}</Code>
-        </div>
-      </div>
+          <Code block fz={12}>
+            {prettyJson(scoped)}
+          </Code>
+        </Stack>
+      </SimpleGrid>
+      <Caption>The JSON above is exactly what Juno receives — your salary is not in it.</Caption>
 
       <Button
-        variant="grant"
-        full
-        busy={busy}
+        color="grant"
+        fullWidth
+        loading={busy}
         disabled={approvedFields.length === 0}
         onClick={() => onApprove(approvedFields, duration)}
       >
         Approve {approvedFields.length} field{approvedFields.length === 1 ? "" : "s"} · {durationLabel(duration)}
       </Button>
-    </div>
+    </Stack>
   );
 }
 
@@ -213,90 +253,104 @@ function ReceiptArtifact({
   const reads = receipt.entries.filter((e) => e.kind === "read");
   const writes = receipt.entries.filter((e) => e.kind === "write");
   return (
-    <div className="animate-receipt-in overflow-hidden rounded-2xl border border-grant/40 bg-grant-soft/40">
+    <Card withBorder radius="md" padding={0} style={{ borderColor: "var(--mantine-color-grant-7)", background: "rgba(34,197,94,0.06)", overflow: "hidden" }}>
       {/* ticket header */}
-      <div className="flex items-center justify-between gap-3 border-b border-dashed border-grant/40 bg-black/20 px-5 py-4">
-        <div className="flex items-center gap-3">
-          <Monogram />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-fg">{receipt.appName}</span>
+      <Group justify="space-between" px="md" py="sm" style={{ borderBottom: "1px dashed var(--mantine-color-grant-8)" }}>
+        <Group gap="sm">
+          <Monogram size={36} />
+          <Stack gap={2}>
+            <Group gap={8}>
+              <Text fw={700} c="dark.0">
+                {receipt.appName}
+              </Text>
               <PrimitiveTag kind="proof" />
-            </div>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-grant">
+            </Group>
+            <Text ff="monospace" fz={11} c="grant.5" tt="uppercase" style={{ letterSpacing: "0.1em" }}>
               signed access receipt
-            </span>
-          </div>
-        </div>
-        <span
-          className={`rounded-md border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
-            revoked
-              ? "border-danger/50 bg-danger-soft text-danger"
-              : "border-grant/50 bg-grant-soft text-grant"
-          }`}
-        >
+            </Text>
+          </Stack>
+        </Group>
+        <Badge color={revoked ? "danger" : "grant"} variant="light" radius="sm" ff="monospace" tt="uppercase">
           {revoked ? "revoked" : durationLabel(receipt.duration)}
-        </span>
-      </div>
+        </Badge>
+      </Group>
 
       {/* human sentence */}
-      <div className="border-b border-hairline px-5 py-4">
-        <p className={`text-[15px] leading-relaxed ${revoked ? "text-faint line-through" : "text-fg"}`}>
-          <span className="font-semibold">{receipt.appName}</span> read{" "}
-          <span className="font-semibold text-grant">{reads.length} fields</span> once on{" "}
-          {shortTime(receipt.createdAt)} to <span className="italic">{receipt.purpose.toLowerCase()}</span>,{" "}
-          {durationLabel(receipt.duration)}
+      <Box px="md" py="sm" style={{ borderBottom: "1px solid var(--mantine-color-dark-6)" }}>
+        <Text fz="sm" c={revoked ? "dark.3" : "dark.0"} td={revoked ? "line-through" : undefined}>
+          <Text span fw={700} inherit>
+            {receipt.appName}
+          </Text>{" "}
+          read{" "}
+          <Text span fw={700} c="grant.5" inherit>
+            {reads.length} fields
+          </Text>{" "}
+          once on {shortTime(receipt.createdAt)} to{" "}
+          <Text span fs="italic" inherit>
+            {receipt.purpose.toLowerCase()}
+          </Text>
+          , {durationLabel(receipt.duration)}
           {writes.length > 0 && (
             <>
-              , and wrote back <span className="font-semibold text-grant">1 note you approved</span>
+              , and wrote back{" "}
+              <Text span fw={700} c="grant.5" inherit>
+                1 note you approved
+              </Text>
             </>
           )}
           .
-        </p>
-      </div>
+        </Text>
+      </Box>
 
       {/* line items */}
-      <ul className="divide-y divide-hairline">
+      <Stack gap={0}>
         {receipt.entries.map((e, i) => (
-          <li key={i} className="flex items-center justify-between gap-3 px-5 py-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${
-                  e.kind === "write"
-                    ? "bg-passport-soft text-passport"
-                    : "bg-grant-soft text-grant"
-                }`}
-              >
+          <Group
+            key={i}
+            justify="space-between"
+            wrap="nowrap"
+            px="md"
+            py={8}
+            style={{ borderBottom: "1px solid var(--mantine-color-dark-6)" }}
+          >
+            <Group gap={8} wrap="nowrap" style={{ minWidth: 0 }}>
+              <Badge color={e.kind === "write" ? "grant" : "grant"} variant="light" radius="sm" ff="monospace" tt="uppercase" fz={9}>
                 {e.kind}
-              </span>
-              <span className="truncate text-sm text-fg">{labelFor(e.path)}</span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="truncate font-mono text-[12px] text-muted">{e.value}</span>
-              <span className="font-mono text-[11px] text-faint">{shortTime(e.timestamp)}</span>
-            </div>
-          </li>
+              </Badge>
+              <Text fz="sm" c="dark.0" truncate>
+                {labelFor(e.path)}
+              </Text>
+            </Group>
+            <Group gap={12} wrap="nowrap" style={{ flexShrink: 0 }}>
+              <Text ff="monospace" fz={12} c="dark.2" truncate maw={160}>
+                {e.value}
+              </Text>
+              <Text ff="monospace" fz={11} c="dark.3">
+                {shortTime(e.timestamp)}
+              </Text>
+            </Group>
+          </Group>
         ))}
-      </ul>
+      </Stack>
 
-      {/* signature + revoke */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-grant/40 bg-black/20 px-5 py-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="min-w-0">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-faint">signature</span>
-            <p className="truncate font-mono text-[12px] text-grant">{receipt.signature}</p>
-          </div>
-          {!revoked && (
-            <span className="shrink-0 -rotate-6 select-none rounded-md border-2 border-grant/70 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-grant">
-              Verified
-            </span>
-          )}
-        </div>
-        <Button variant="ghost" onClick={onRevoke} busy={revoking} disabled={revoked}>
+      {/* signature + verify + revoke */}
+      <Group justify="space-between" wrap="wrap" gap="sm" px="md" py="sm" style={{ borderTop: "1px dashed var(--mantine-color-grant-8)" }}>
+        <Group gap="md" style={{ minWidth: 0 }}>
+          <Stack gap={0} style={{ minWidth: 0 }}>
+            <Text ff="monospace" fz={10} c="dark.3" tt="uppercase" style={{ letterSpacing: "0.1em" }}>
+              signature
+            </Text>
+            <Text ff="monospace" fz={12} c="grant.5" truncate maw={220}>
+              {receipt.signature}
+            </Text>
+          </Stack>
+          {!revoked && <VerifiedMark />}
+        </Group>
+        <Button variant="default" size="xs" loading={revoking} disabled={revoked} onClick={onRevoke}>
           {revoked ? "Revoked" : "Revoke access"}
         </Button>
-      </div>
-    </div>
+      </Group>
+    </Card>
   );
 }
 
@@ -305,18 +359,24 @@ function ReceiptArtifact({
 function NextSessionPreview({ memory }: { memory: MemoryField[] }) {
   const scoped = resolve(memory, [...DEMO.app.reads]);
   return (
-    <div className="animate-rise-in space-y-3 rounded-2xl border border-passport/30 bg-passport-soft/50 p-5">
-      <div className="flex items-center gap-2.5">
-        <Monogram size="sm" />
-        <SectionLabel tone="passport">Next session · consent compounds</SectionLabel>
-      </div>
-      <p className="text-[15px] leading-relaxed text-muted">
-        Re-open {DEMO.app.appName} tomorrow. It asks once, you approve, and the scope it
-        receives <span className="font-semibold text-fg">already carries what you taught it</span> —
-        no re-intake, no slurp. Consent makes the agent smarter, not more annoying.
-      </p>
-      <Code className="!p-3 text-[12px]">{prettyJson(scoped)}</Code>
-    </div>
+    <Card withBorder radius="md" padding="md" style={{ borderColor: "var(--mantine-color-grant-7)", background: "rgba(34,197,94,0.06)" }}>
+      <Stack gap="sm">
+        <Group gap="sm">
+          <Monogram size={28} />
+          <SectionLabel tone="grant">Next session · consent compounds</SectionLabel>
+        </Group>
+        <Text fz="sm" c="dark.2">
+          Re-open {DEMO.app.appName} tomorrow. It asks once, you approve, and the scope it receives{" "}
+          <Text span fw={700} c="dark.0" inherit>
+            already carries what you taught it
+          </Text>{" "}
+          — no re-intake, no slurp.
+        </Text>
+        <Code block fz={12}>
+          {prettyJson(scoped)}
+        </Code>
+      </Stack>
+    </Card>
   );
 }
 
@@ -344,107 +404,132 @@ export function WithPanel({
   const writeAccepted = proposal?.status === "accepted";
 
   return (
-    <section
-      aria-label="With ego.ist"
-      className="relative flex h-full flex-col gap-6 border-t-2 border-passport/60 p-6 md:p-8"
+    <Box
+      component="section"
+      aria-label="With AI Passport"
+      p={{ base: "lg", md: "xl" }}
+      style={{ height: "100%", borderTop: "2px solid var(--mantine-color-grant-6)" }}
     >
-      <header className="space-y-3">
-        <SectionLabel tone="passport">With ego.ist</SectionLabel>
-        <h2 className="text-balance text-3xl font-bold tracking-tightest text-fg md:text-4xl">
-          You grant <span className="text-passport">exactly what fits</span> — and hold the receipt.
-        </h2>
-      </header>
+      <Stack gap="lg">
+        <Stack gap={8}>
+          <SectionLabel tone="grant">With AI Passport</SectionLabel>
+          <Title order={2} fz={{ base: 26, md: 32 }} c="dark.0" style={{ letterSpacing: "-0.03em" }}>
+            You grant{" "}
+            <Text span inherit c="grant.5">
+              exactly what fits
+            </Text>{" "}
+            — and hold the receipt.
+          </Title>
+          <Caption>Step 1 — Juno requests four fields, with a purpose and a duration. You approve field by field below.</Caption>
+        </Stack>
 
-      {/* BEAT 1: approval gate */}
-      {request && request.status === "pending" && (
-        <ApprovalGate
-          request={request}
-          memory={state.memory}
-          onApprove={onApprove}
-          busy={pending.approve}
-        />
-      )}
+        {/* BEAT 1: approval gate */}
+        {request && request.status === "pending" && (
+          <ApprovalGate request={request} memory={state.memory} onApprove={onApprove} busy={pending.approve} />
+        )}
 
-      {/* BEAT 2: granted -> scoped + brief + propose write */}
-      {grant && (
-        <div className="flex flex-col gap-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <PrimitiveTag kind="permissions" />
-                <span className="font-mono text-[11px] text-faint">
-                  {grant.approvedFields.length} shared · {refused.length} refused
-                </span>
-              </div>
-              <Code className="!p-3 text-[12px]">{prettyJson(scoped)}</Code>
-              {refused.length > 0 && (
-                <p className="text-xs text-warn">
-                  Refused: {refused.map(labelFor).join(", ")} — Juno never saw it.
-                </p>
-              )}
-            </div>
-            <div className="card space-y-2 rounded-2xl p-4">
-              <div className="flex items-center gap-2.5">
-                <Monogram size="sm" />
-                <span className="text-sm font-semibold text-fg">Juno&apos;s brief</span>
-              </div>
-              <p className="text-[15px] leading-relaxed text-muted">{junoBrief(scoped)}</p>
-            </div>
-          </div>
+        {/* BEAT 2: granted -> scoped + brief + propose write */}
+        {grant && (
+          <Stack gap="md">
+            <Caption>Step 2 — Juno received {grant.approvedFields.length} of {grant.approvedFields.length + refused.length}. Your salary never left.</Caption>
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+              <Stack gap={8}>
+                <Group gap={8}>
+                  <PrimitiveTag kind="permissions" />
+                  <Text ff="monospace" fz={11} c="dark.2">
+                    {grant.approvedFields.length} shared · {refused.length} refused
+                  </Text>
+                </Group>
+                <Code block fz={12}>
+                  {prettyJson(scoped)}
+                </Code>
+                {refused.length > 0 && (
+                  <Text fz="xs" c="danger.5">
+                    Refused: {refused.map(labelFor).join(", ")} — Juno never saw it.
+                  </Text>
+                )}
+              </Stack>
+              <Card withBorder radius="md" padding="md" bg="transparent">
+                <Stack gap={8}>
+                  <Group gap="sm">
+                    <Monogram size={28} />
+                    <Text fz="sm" fw={600} c="dark.0">
+                      Juno&apos;s brief
+                    </Text>
+                  </Group>
+                  <Text fz="sm" c="dark.2">
+                    {junoBrief(scoped)}
+                  </Text>
+                </Stack>
+              </Card>
+            </SimpleGrid>
 
-          {/* proposed write */}
-          {proposal && (
-            <div
-              className={`space-y-3 rounded-2xl border p-5 transition-colors ${
-                writeAccepted
-                  ? "border-grant/40 bg-grant-soft/40"
-                  : proposal.status === "rejected"
-                    ? "border-hairline bg-white/[0.02]"
-                    : "border-passport/40 bg-passport-soft"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <PrimitiveTag kind="context" />
-                <span className="text-sm font-semibold text-fg">Juno wants to remember something</span>
-              </div>
-              <p className="text-[15px] text-muted">
-                “<span className="font-semibold text-fg">{proposal.value}</span>” —{" "}
-                {proposal.rationale}
-              </p>
-              {proposal.status === "pending" ? (
-                <div className="flex flex-wrap gap-3">
-                  <Button variant="grant" busy={pending.write} onClick={() => onConfirmWrite(true)}>
-                    Save to my passport
-                  </Button>
-                  <Button variant="ghost" disabled={pending.write} onClick={() => onConfirmWrite(false)}>
-                    No thanks
-                  </Button>
-                </div>
-              ) : (
-                <p className={`font-mono text-xs uppercase tracking-wider ${writeAccepted ? "text-grant" : "text-faint"}`}>
-                  {writeAccepted ? "saved — you own this memory" : "declined — nothing written"}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+            {/* proposed write */}
+            {proposal && (
+              <Card
+                withBorder
+                radius="md"
+                padding="md"
+                style={{
+                  borderColor: writeAccepted
+                    ? "var(--mantine-color-grant-7)"
+                    : proposal.status === "rejected"
+                      ? "var(--mantine-color-dark-5)"
+                      : "var(--mantine-color-grant-7)",
+                  background: proposal.status === "rejected" ? "transparent" : "rgba(34,197,94,0.06)",
+                }}
+              >
+                <Stack gap="sm">
+                  <Group gap={8}>
+                    <PrimitiveTag kind="context" />
+                    <Text fz="sm" fw={600} c="dark.0">
+                      Juno wants to remember something
+                    </Text>
+                  </Group>
+                  <Text fz="sm" c="dark.2">
+                    “
+                    <Text span fw={700} c="dark.0" inherit>
+                      {proposal.value}
+                    </Text>
+                    ” — {proposal.rationale}
+                  </Text>
+                  {proposal.status === "pending" ? (
+                    <Group gap="sm">
+                      <Button color="grant" loading={pending.write} onClick={() => onConfirmWrite(true)}>
+                        Save to my passport
+                      </Button>
+                      <Button variant="default" disabled={pending.write} onClick={() => onConfirmWrite(false)}>
+                        No thanks
+                      </Button>
+                    </Group>
+                  ) : (
+                    <Text ff="monospace" fz="xs" tt="uppercase" c={writeAccepted ? "grant.5" : "dark.3"} style={{ letterSpacing: "0.1em" }}>
+                      {writeAccepted ? "saved — you own this memory" : "declined — nothing written"}
+                    </Text>
+                  )}
+                </Stack>
+              </Card>
+            )}
+          </Stack>
+        )}
 
-      {/* BEAT 3: receipt artifact */}
-      {receipt && (
-        <div className="space-y-3">
-          <SectionLabel>The proof — every read & write, signed</SectionLabel>
-          <ReceiptArtifact
-            receipt={receipt}
-            grant={grant}
-            onRevoke={() => grant && onRevoke(grant.grantId)}
-            revoking={pending.revoke}
-          />
-        </div>
-      )}
+        {/* BEAT 3: receipt artifact */}
+        {receipt && (
+          <Stack gap={8}>
+            <SectionLabel>Step 3 — the proof · every read &amp; write, signed</SectionLabel>
+            <ReceiptArtifact
+              receipt={receipt}
+              grant={grant}
+              onRevoke={() => grant && onRevoke(grant.grantId)}
+              revoking={pending.revoke}
+            />
+            <Caption>Revoke flips the grant to “revoked” live — the key stops working immediately.</Caption>
+          </Stack>
+        )}
 
-      {/* PAYOFF: consent = value */}
-      {writeAccepted && <NextSessionPreview memory={state.memory} />}
-    </section>
+        {/* PAYOFF */}
+        {writeAccepted && <NextSessionPreview memory={state.memory} />}
+      </Stack>
+    </Box>
   );
 }
