@@ -1,139 +1,109 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { Badge, Box, Center, Group, Text } from "@mantine/core";
 
-// The three primitives ego.ist is built on. Tag them so the audience can map
-// what they see -> the concept. Color-coded, consistent everywhere.
+// Small shared primitives, composed from Mantine (no Tailwind, no icon deps).
+// The three primitives the passport is built on, plus editorial labels.
+
 export type Primitive = "context" | "permissions" | "proof";
 
-const PRIMITIVE_STYLE: Record<Primitive, string> = {
-  context: "text-passport border-passport/40 bg-passport-soft",
-  permissions: "text-grant border-grant/40 bg-grant-soft",
-  proof: "text-warn border-warn/40 bg-warn/10",
+const PRIMITIVE: Record<Primitive, { color: string; label: string }> = {
+  context: { color: "grant", label: "context" },
+  permissions: { color: "grant", label: "permissions" },
+  proof: { color: "amber", label: "proof" },
 };
 
 export function PrimitiveTag({ kind }: { kind: Primitive }) {
+  const p = PRIMITIVE[kind];
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] ${PRIMITIVE_STYLE[kind]}`}
+    <Badge
+      color={p.color}
+      variant="light"
+      radius="sm"
+      ff="monospace"
+      style={{ textTransform: "uppercase", letterSpacing: "0.14em" }}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {kind}
-    </span>
+      {p.label}
+    </Badge>
   );
 }
 
 export function SectionLabel({
   children,
-  tone = "muted",
+  tone = "dimmed",
 }: {
   children: ReactNode;
-  tone?: "muted" | "danger" | "passport";
+  tone?: "dimmed" | "danger" | "grant";
 }) {
-  const c =
-    tone === "danger" ? "text-danger" : tone === "passport" ? "text-passport" : "text-faint";
+  const c = tone === "danger" ? "danger.6" : tone === "grant" ? "grant.5" : "dark.2";
   return (
-    <div className={`font-mono text-[11px] uppercase tracking-[0.22em] ${c}`}>{children}</div>
-  );
-}
-
-export function Button({
-  children,
-  onClick,
-  variant = "primary",
-  disabled,
-  busy,
-  full,
-  type = "button",
-}: {
-  children: ReactNode;
-  onClick?: () => void;
-  variant?: "primary" | "grant" | "danger" | "ghost";
-  disabled?: boolean;
-  busy?: boolean;
-  full?: boolean;
-  type?: "button" | "submit";
-}) {
-  const base =
-    "relative inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold tracking-tight transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 min-h-[48px]";
-  const styles: Record<string, string> = {
-    primary:
-      "bg-passport text-ink hover:brightness-110 active:scale-[0.98]",
-    grant:
-      "bg-grant text-ink hover:brightness-110 active:scale-[0.98]",
-    danger:
-      "bg-danger/15 text-danger border border-danger/40 hover:bg-danger/25 active:scale-[0.98]",
-    ghost:
-      "border border-hairline text-muted hover:text-fg hover:border-white/20 active:scale-[0.98]",
-  };
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled || busy}
-      className={`${base} ${styles[variant]} ${full ? "w-full" : ""}`}
-    >
-      {busy && (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-      )}
-      {children}
-    </button>
-  );
-}
-
-// Accessible per-field switch. 44px+ target, aria-checked, keyboard operable.
-export function Switch({
-  checked,
-  onChange,
-  label,
-  disabled,
-  tone = "passport",
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-  disabled?: boolean;
-  tone?: "passport" | "danger";
-}) {
-  const on = tone === "danger" ? "bg-danger" : "bg-passport";
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-40 ${
-        checked ? on : "bg-white/12"
-      }`}
-    >
-      <span
-        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200 ${
-          checked ? "translate-x-6" : "translate-x-1"
-        }`}
-      />
-    </button>
-  );
-}
-
-// Monospace JSON / payload block — the "machine truth" idiom for proof + scope.
-export function Code({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <pre
-      className={`scroll-slim overflow-x-auto rounded-xl border border-hairline bg-black/40 p-4 font-mono text-[13px] leading-relaxed text-fg ${className}`}
+    <Text
+      component="div"
+      ff="monospace"
+      fw={700}
+      fz={11}
+      c={c}
+      style={{ textTransform: "uppercase", letterSpacing: "0.22em" }}
     >
       {children}
-    </pre>
+    </Text>
   );
 }
 
-export function Dot({ tone }: { tone: "danger" | "grant" | "passport" | "muted" }) {
-  const c = {
-    danger: "bg-danger",
-    grant: "bg-grant",
-    passport: "bg-passport",
-    muted: "bg-faint",
-  }[tone];
-  return <span className={`inline-block h-2 w-2 rounded-full ${c}`} />;
+// Emoji-free identity mark for the agent (replaces any icon dependency).
+export function Monogram({ size = 36 }: { size?: number }) {
+  return (
+    <Center
+      w={size}
+      h={size}
+      style={{
+        flexShrink: 0,
+        border: "1px solid var(--mantine-color-grant-7)",
+        borderRadius: "var(--mantine-radius-sm)",
+        background: "rgba(34,197,94,0.10)",
+      }}
+    >
+      <Text ff="monospace" fw={700} c="grant.4" fz={size < 32 ? 11 : 13} style={{ letterSpacing: "0.12em" }}>
+        JN
+      </Text>
+    </Center>
+  );
+}
+
+// A teaching caption used at each step of the flow.
+export function Caption({ children }: { children: ReactNode }) {
+  return (
+    <Text size="xs" c="dimmed">
+      {children}
+    </Text>
+  );
+}
+
+// Inline SVG check + VERIFIED wordmark — green, no emoji, no icon library.
+export function VerifiedMark() {
+  return (
+    <Group gap={6} wrap="nowrap" align="center">
+      <Box
+        component="svg"
+        viewBox="0 0 16 16"
+        w={14}
+        h={14}
+        aria-hidden
+        style={{ display: "block" }}
+      >
+        <path
+          d="M2 8.5 L6 12.5 L14 3.5"
+          fill="none"
+          stroke="var(--mantine-color-grant-5)"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Box>
+      <Text ff="monospace" fw={700} fz={11} c="grant.5" style={{ letterSpacing: "0.2em" }}>
+        VERIFIED
+      </Text>
+    </Group>
+  );
 }

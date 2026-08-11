@@ -52,8 +52,16 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 
 export async function getState(): Promise<PassportStateResponse> {
   if ((await mode()) === "mock") return mock.getState();
-  const res = await fetch("/api/passport/state", { cache: "no-store" });
-  return (await res.json()) as PassportStateResponse;
+  // Real backend can 500 after the one-time probe succeeded — a bad response must
+  // not throw a JSON-parse into setState and white-screen the live demo. Gate on
+  // res.ok and degrade to the contract-faithful mock rather than crashing on stage.
+  try {
+    const res = await fetch("/api/passport/state", { cache: "no-store" });
+    if (!res.ok) return mock.getState();
+    return (await res.json()) as PassportStateResponse;
+  } catch {
+    return mock.getState();
+  }
 }
 
 export async function approve(
